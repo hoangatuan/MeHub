@@ -20,7 +20,7 @@ Information architecture, navigation, core flows, and per-feature UX for FR-01�
 
 Open HTML from [mockups/index.html](mockups/index.html). Regenerate with `node docs/design/mockups/generate.mjs`. Capture PNGs with `node docs/design/mockups/screenshot.mjs`.
 
-Sample day across all screens: **Wed Dec 24** — plan 2/5, focus 1h 10m (2 sessions), habits 2/3. Areas: Career blue, Indie green, Health orange. Shared dataset is documented at the top of `mockups/generate.mjs`.
+Sample day across all screens: **Wed Dec 24** — plan 2/5, focus 1h 10m / 70m (2 sessions), habits 2/3. Areas: Career muted blue, Indie green, Health muted amber. Shared dataset is documented at the top of `mockups/generate.mjs`.
 
 ---
 

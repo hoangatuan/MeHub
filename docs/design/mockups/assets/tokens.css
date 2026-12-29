@@ -19,26 +19,27 @@
   --text-muted: #84948b;
   --text-inverse: #ffffff;
 
-  /* Primary — forest green */
+  /* Primary — dark for buttons / focus card; mid for fills */
   --green: #1b4332;
-  --green-mid: #2d6a4f;
+  --green-mid: #3d7a5c;
   --green-soft: #e8f2ec;
   --green-softer: #f0f7f3;
-  --green-track: #dce8e1;
-  --green-bar: #95b8a5;
+  --green-track: #e2ebe6;
+  --green-bar: #3d7a5c;
+  --green-fill: #3d7a5c;
 
   --primary: var(--green);
   --primary-soft: var(--green-soft);
   --accent: var(--green-mid);
   --accent-soft: var(--green-soft);
   --focus-ring: var(--green-mid);
-  --success: var(--green-mid);
+  --success: var(--green-fill);
 
-  /* Status */
-  --amber: #c2783b;
-  --amber-soft: #f8ebe0;
-  --rose: #c45c5c;
-  --rose-soft: #f8e8e8;
+  /* Status — muted */
+  --amber: #b07a4e;
+  --amber-soft: #f6eee6;
+  --rose: #b56b6b;
+  --rose-soft: #f7ecec;
   --warning: var(--amber);
   --danger: var(--rose);
 
@@ -46,10 +47,10 @@
   --priority-medium: var(--green-mid);
   --priority-low: var(--text-muted);
 
-  /* Areas */
-  --area-career: #3b82f6;
-  --area-indie: #2d6a4f;
-  --area-health: #e67e22;
+  /* Areas — soft, desaturated */
+  --area-career: #6b8cae;
+  --area-indie: #3d7a5c;
+  --area-health: #c48a5a;
 
   --font: "Manrope", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;

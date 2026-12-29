@@ -183,10 +183,33 @@ try {
     await cdp.send("Page.navigate", { url });
     await sleep(800);
 
+    // Measure full document height so tall screens (goals/habits/insights) are not cropped.
+    const metrics = await cdp.send("Runtime.evaluate", {
+      expression: `(() => {
+        const el = document.documentElement;
+        const body = document.body;
+        return Math.max(
+          el.scrollHeight, el.offsetHeight, el.clientHeight,
+          body ? body.scrollHeight : 0, body ? body.offsetHeight : 0
+        );
+      })()`,
+      returnByValue: true,
+    });
+    const fullHeight = Math.max(shot.height, Number(metrics.result?.value) || shot.height);
+    if (fullHeight > shot.height && shot.width >= 500) {
+      await cdp.send("Emulation.setDeviceMetricsOverride", {
+        width: shot.width,
+        height: fullHeight,
+        deviceScaleFactor: 2,
+        mobile: false,
+      });
+      await sleep(200);
+    }
+
     const { data } = await cdp.send("Page.captureScreenshot", {
       format: "png",
       fromSurface: true,
-      captureBeyondViewport: false,
+      captureBeyondViewport: true,
     });
     const buf = Buffer.from(data, "base64");
     writeFileSync(png, buf);

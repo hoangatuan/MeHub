@@ -18,16 +18,16 @@
  *   3. Run a half marathon · Health · Active · Target Apr 12
  *      - Base building 3/4 (75%)
  *      - Race prep 0/2 (0%)
- * Today plan: 2/5 done · Focus today 1h 10m (2 sessions) · Habits 2/3
- * Tasks badge (open): 7
+ * Today plan: 2/5 done · Focus today 1h 10m = 70m (2 sessions) · Habits 2/3
+ * Tasks badge (open): 7 — completed tasks are not in Open
  * Habits:
  *   Read 20 minutes · Career · Daily · streak 3 · 30d 73% · done today
  *   Exercise · Health · Daily · streak 0 · 30d 63% · open today
  *   No social media before work · Indie · Daily · streak 5 · 30d 53% · done today
- * Insights (7d): focus 8h 0m / 14 sessions / avg 34m · tasks completed 9
- *   Focus by day (min): Th 65, Fr 85, Sa 40, Su 55, Mo 90, Tu 70, We 75
+ * Insights (7d): focus 8h 0m / 14 sessions / avg 34m · longest 45m · tasks 9 · plan rate 71%
+ *   Focus by day (min): Th 65, Fr 90, Sa 40, Su 55, Mo 90, Tu 70, We 70
  *   Time by area: Career 5h 15m, Indie 2h 45m
- *   Habit consistency overall 61%
+ *   Habit consistency overall 61% (+ streaks on each row)
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -163,23 +163,29 @@ function moreBtn() {
   return `<button class="btn-icon-sm" type="button" aria-label="More">${icons.more}</button>`;
 }
 
-/** 15-week habit heatmap cells; denser near today (last cell). */
-function habitHeatmap(seed) {
+/** 15-week habit heatmap (15 cols × 7 rows); done/missed only; last cell = today. */
+function habitHeatmap(seed, doneToday = true) {
   const patterns = {
     read: [1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     exercise: [1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0],
     nosocial: [0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1],
   };
-  const bits = patterns[seed] || patterns.read;
-  // Show last 105 days as 15 cols × 7 rows (weeks as columns, Mon→Sun rows)
-  const cells = bits.slice(-105);
-  return cells
+  const bits = [...(patterns[seed] || patterns.read)].slice(-105);
+  bits[bits.length - 1] = doneToday ? 1 : 0;
+  return bits
     .map((v, i) => {
-      const cls = v ? (i % 11 === 3 ? "mid" : "on") : "";
-      return `<div class="cell${cls ? ` ${cls}` : ""}"></div>`;
+      const today = i === bits.length - 1 ? " today" : "";
+      const on = v ? " on" : "";
+      return `<div class="cell${on}${today}"></div>`;
     })
     .join("");
 }
+
+function meta(project, color, date) {
+  return `<span class="meta-line"><span class="dot-swatch" style="background:${color}"></span>${project}<span class="sep">·</span>${date}</span>`;
+}
+
+const C = { career: "var(--area-career)", indie: "var(--area-indie)", health: "var(--area-health)" };
 
 const pages = {};
 
@@ -199,7 +205,6 @@ pages["today.html"] = page({
           <span class="date-label">Wed, Dec 24</span>
           <button class="btn btn-icon-sm" type="button" aria-label="Next day">${icons.chevR}</button>
         </div>
-        <a class="btn btn-outline btn-sm" href="review.html">${icons.pencil} Reflect</a>
       </div>
     </div>
 
@@ -239,7 +244,23 @@ pages["today.html"] = page({
               <button class="check" type="button" aria-label="Complete"></button>
               <div class="row-body">
                 <div class="row-title">Define MVP requirements</div>
-                <div class="row-sub"><span class="chip chip-indie"><span class="swatch"></span>Build Indie MVP</span><span class="badge badge-today">Today</span><span class="badge badge-high">High</span></div>
+                <div class="row-sub">${meta("Build Indie MVP", C.indie, "Today")}<span class="badge badge-high">High</span></div>
+              </div>
+              <div class="row-actions">${playBtn()}${moreBtn()}</div>
+            </div>
+            <div class="list-row">
+              <button class="check" type="button" aria-label="Complete"></button>
+              <div class="row-body">
+                <div class="row-title">Outline promotion narrative</div>
+                <div class="row-sub">${meta("Ship promotion packet", C.career, "Planned")}</div>
+              </div>
+              <div class="row-actions">${playBtn()}${moreBtn()}</div>
+            </div>
+            <div class="list-row">
+              <button class="check" type="button" aria-label="Complete"></button>
+              <div class="row-body">
+                <div class="row-title">Draft system design notes</div>
+                <div class="row-sub">${meta("Master System Design", C.career, "Today")}</div>
               </div>
               <div class="row-actions">${playBtn()}${moreBtn()}</div>
             </div>
@@ -247,33 +268,17 @@ pages["today.html"] = page({
               <div class="check done">${icons.check}</div>
               <div class="row-body">
                 <div class="row-title done">Review weekly learning goals</div>
-                <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Master System Design</span><span class="badge badge-today">Today</span></div>
+                <div class="row-sub">${meta("Master System Design", C.career, "Today")}</div>
               </div>
               <div class="row-actions">${moreBtn()}</div>
-            </div>
-            <div class="list-row">
-              <button class="check" type="button" aria-label="Complete"></button>
-              <div class="row-body">
-                <div class="row-title">Outline promotion narrative</div>
-                <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Ship promotion packet</span><span class="badge badge-planned">Planned</span></div>
-              </div>
-              <div class="row-actions">${playBtn()}${moreBtn()}</div>
             </div>
             <div class="list-row">
               <div class="check done">${icons.check}</div>
               <div class="row-body">
                 <div class="row-title done">Capture idea for Sunday vlog</div>
-                <div class="row-sub"><span class="chip chip-indie"><span class="swatch"></span>Sunday vlog series</span><span class="badge badge-today">Today</span></div>
+                <div class="row-sub">${meta("Sunday vlog series", C.indie, "Today")}</div>
               </div>
               <div class="row-actions">${moreBtn()}</div>
-            </div>
-            <div class="list-row">
-              <button class="check" type="button" aria-label="Complete"></button>
-              <div class="row-body">
-                <div class="row-title">Draft system design notes</div>
-                <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Master System Design</span><span class="badge badge-due">Due today</span><span class="badge badge-planned">Planned</span></div>
-              </div>
-              <div class="row-actions">${playBtn()}${moreBtn()}</div>
             </div>
           </div>
 
@@ -283,9 +288,9 @@ pages["today.html"] = page({
               <button class="check" type="button" aria-label="Complete"></button>
               <div class="row-body">
                 <div class="row-title">Book gym session</div>
-                <div class="row-sub"><span class="chip chip-health"><span class="swatch"></span>Base building</span><span class="badge badge-overdue">Overdue · Dec 22</span></div>
+                <div class="row-sub">${meta("Base building", C.health, "Dec 22")}<span class="badge badge-overdue">Overdue</span></div>
               </div>
-              <div class="row-actions">${moreBtn()}</div>
+              <div class="row-actions">${playBtn()}${moreBtn()}</div>
             </div>
           </div>
           <button class="link-add" type="button">${icons.plus} Add a task</button>
@@ -315,15 +320,6 @@ pages["today.html"] = page({
           <div class="panel-head">
             <h2 class="panel-title">Daily habits</h2>
             <a class="link-quiet" href="habits.html">All →</a>
-          </div>
-          <div class="habit-week" aria-label="This week">
-            <div class="day"><span class="d">T</span><div class="mark on">${icons.check}</div></div>
-            <div class="day"><span class="d">F</span><div class="mark on">${icons.check}</div></div>
-            <div class="day"><span class="d">S</span><div class="mark"></div></div>
-            <div class="day"><span class="d">S</span><div class="mark on">${icons.check}</div></div>
-            <div class="day"><span class="d">M</span><div class="mark on">${icons.check}</div></div>
-            <div class="day"><span class="d">T</span><div class="mark on">${icons.check}</div></div>
-            <div class="day today"><span class="d">W</span><div class="mark on today">${icons.check}</div></div>
           </div>
           <div class="habit-row">
             <div class="habit-icon">${icons.book}</div>
@@ -386,20 +382,14 @@ pages["goals.html"] = page({
           <div class="goal-meta">Active · Target Mar 30</div>
         </div>
         <div class="project-block">
-          <div class="ptitle">Master System Design</div>
-          <div class="progress-row">
-            <div class="progress"><span style="width:67%"></span></div>
-            <div class="frac">4/6</div>
-          </div>
+          <div class="ptitle-row"><div class="ptitle">Master System Design</div><div class="frac">4/6</div></div>
+          <div class="progress"><span style="width:67%"></span></div>
           <div class="pct-label">67% of tasks complete</div>
           <button class="link-add" type="button">${icons.plus} Add task</button>
         </div>
         <div class="project-block">
-          <div class="ptitle">Ship promotion packet</div>
-          <div class="progress-row">
-            <div class="progress"><span style="width:0%"></span></div>
-            <div class="frac">0/3</div>
-          </div>
+          <div class="ptitle-row"><div class="ptitle">Ship promotion packet</div><div class="frac">0/3</div></div>
+          <div class="progress"><span style="width:0%"></span></div>
           <div class="pct-label">0% of tasks complete</div>
           <button class="link-add" type="button">${icons.plus} Add task</button>
         </div>
@@ -416,20 +406,14 @@ pages["goals.html"] = page({
           <div class="goal-meta">Active · Target Feb 15</div>
         </div>
         <div class="project-block">
-          <div class="ptitle">Build Indie MVP</div>
-          <div class="progress-row">
-            <div class="progress"><span style="width:40%"></span></div>
-            <div class="frac">2/5</div>
-          </div>
+          <div class="ptitle-row"><div class="ptitle">Build Indie MVP</div><div class="frac">2/5</div></div>
+          <div class="progress"><span style="width:40%"></span></div>
           <div class="pct-label">40% of tasks complete</div>
           <button class="link-add" type="button">${icons.plus} Add task</button>
         </div>
         <div class="project-block">
-          <div class="ptitle">Sunday vlog series</div>
-          <div class="progress-row">
-            <div class="progress"><span style="width:25%"></span></div>
-            <div class="frac">1/4</div>
-          </div>
+          <div class="ptitle-row"><div class="ptitle">Sunday vlog series</div><div class="frac">1/4</div></div>
+          <div class="progress"><span style="width:25%"></span></div>
           <div class="pct-label">25% of tasks complete</div>
           <button class="link-add" type="button">${icons.plus} Add task</button>
         </div>
@@ -446,20 +430,14 @@ pages["goals.html"] = page({
           <div class="goal-meta">Active · Target Apr 12</div>
         </div>
         <div class="project-block">
-          <div class="ptitle">Base building</div>
-          <div class="progress-row">
-            <div class="progress"><span style="width:75%"></span></div>
-            <div class="frac">3/4</div>
-          </div>
+          <div class="ptitle-row"><div class="ptitle">Base building</div><div class="frac">3/4</div></div>
+          <div class="progress"><span style="width:75%"></span></div>
           <div class="pct-label">75% of tasks complete</div>
           <button class="link-add" type="button">${icons.plus} Add task</button>
         </div>
         <div class="project-block">
-          <div class="ptitle">Race prep</div>
-          <div class="progress-row">
-            <div class="progress"><span style="width:0%"></span></div>
-            <div class="frac">0/2</div>
-          </div>
+          <div class="ptitle-row"><div class="ptitle">Race prep</div><div class="frac">0/2</div></div>
+          <div class="progress"><span style="width:0%"></span></div>
           <div class="pct-label">0% of tasks complete</div>
           <button class="link-add" type="button">${icons.plus} Add task</button>
         </div>
@@ -508,23 +486,15 @@ pages["tasks.html"] = page({
           <button class="check" type="button" aria-label="Complete"></button>
           <div class="row-body">
             <div class="row-title">Define MVP requirements</div>
-            <div class="row-sub"><span class="chip chip-indie"><span class="swatch"></span>Build Indie MVP</span><span>Today</span><span class="badge badge-high">High</span></div>
+            <div class="row-sub">${meta("Build Indie MVP", C.indie, "Today")}<span class="badge badge-high">High</span></div>
           </div>
           <div class="row-actions">${playBtn()}${moreBtn()}</div>
-        </div>
-        <div class="list-row">
-          <div class="check done">${icons.check}</div>
-          <div class="row-body">
-            <div class="row-title done">Review weekly learning goals</div>
-            <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Master System Design</span><span>Today</span></div>
-          </div>
-          <div class="row-actions">${moreBtn()}</div>
         </div>
         <div class="list-row">
           <button class="check" type="button" aria-label="Complete"></button>
           <div class="row-body">
             <div class="row-title">Book gym session</div>
-            <div class="row-sub"><span class="chip chip-health"><span class="swatch"></span>Base building</span><span class="badge badge-overdue">Overdue</span><span>Dec 22</span></div>
+            <div class="row-sub">${meta("Base building", C.health, "Dec 22")}<span class="badge badge-overdue">Overdue</span></div>
           </div>
           <div class="row-actions">${playBtn()}${moreBtn()}</div>
         </div>
@@ -532,7 +502,7 @@ pages["tasks.html"] = page({
           <button class="check" type="button" aria-label="Complete"></button>
           <div class="row-body">
             <div class="row-title">Capture idea for Sunday vlog</div>
-            <div class="row-sub"><span class="muted">Inbox</span></div>
+            <div class="row-sub"><span class="meta-line"><span class="dot-swatch" style="background:var(--text-muted)"></span>Inbox</span></div>
           </div>
           <div class="row-actions">${moreBtn()}</div>
         </div>
@@ -540,7 +510,7 @@ pages["tasks.html"] = page({
           <button class="check" type="button" aria-label="Complete"></button>
           <div class="row-body">
             <div class="row-title">Outline promotion narrative</div>
-            <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Ship promotion packet</span><span>Planned</span></div>
+            <div class="row-sub">${meta("Ship promotion packet", C.career, "Planned")}</div>
           </div>
           <div class="row-actions">${playBtn()}${moreBtn()}</div>
         </div>
@@ -548,7 +518,7 @@ pages["tasks.html"] = page({
           <button class="check" type="button" aria-label="Complete"></button>
           <div class="row-body">
             <div class="row-title">Draft system design notes</div>
-            <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Master System Design</span><span>Today</span></div>
+            <div class="row-sub">${meta("Master System Design", C.career, "Today")}</div>
           </div>
           <div class="row-actions">${playBtn()}${moreBtn()}</div>
         </div>
@@ -556,7 +526,7 @@ pages["tasks.html"] = page({
           <button class="check" type="button" aria-label="Complete"></button>
           <div class="row-body">
             <div class="row-title">Clarify deployment notes</div>
-            <div class="row-sub"><span class="muted">Inbox</span></div>
+            <div class="row-sub"><span class="meta-line"><span class="dot-swatch" style="background:var(--text-muted)"></span>Inbox</span></div>
           </div>
           <div class="row-actions">${moreBtn()}</div>
         </div>
@@ -564,7 +534,7 @@ pages["tasks.html"] = page({
           <button class="check" type="button" aria-label="Complete"></button>
           <div class="row-body">
             <div class="row-title">Schedule long run route</div>
-            <div class="row-sub"><span class="chip chip-health"><span class="swatch"></span>Race prep</span><span>Jan 4</span></div>
+            <div class="row-sub">${meta("Race prep", C.health, "Jan 4")}</div>
           </div>
           <div class="row-actions">${moreBtn()}</div>
         </div>
@@ -602,7 +572,7 @@ pages["habits.html"] = page({
           </div>
         </div>
         <div class="heatmap-label">Last 15 weeks</div>
-        <div class="habit-heat" aria-label="Read 20 minutes heatmap">${habitHeatmap("read")}</div>
+        <div class="habit-heat" aria-label="Read 20 minutes heatmap">${habitHeatmap("read", true)}</div>
         <div class="habit-stats">
           <div>
             <div class="stat-value">3 days</div>
@@ -628,7 +598,7 @@ pages["habits.html"] = page({
           </div>
         </div>
         <div class="heatmap-label">Last 15 weeks</div>
-        <div class="habit-heat" aria-label="Exercise heatmap">${habitHeatmap("exercise")}</div>
+        <div class="habit-heat" aria-label="Exercise heatmap">${habitHeatmap("exercise", false)}</div>
         <div class="habit-stats">
           <div>
             <div class="stat-value">0 days</div>
@@ -654,7 +624,7 @@ pages["habits.html"] = page({
           </div>
         </div>
         <div class="heatmap-label">Last 15 weeks</div>
-        <div class="habit-heat" aria-label="No social media heatmap">${habitHeatmap("nosocial")}</div>
+        <div class="habit-heat" aria-label="No social media heatmap">${habitHeatmap("nosocial", true)}</div>
         <div class="habit-stats">
           <div>
             <div class="stat-value">5 days</div>
@@ -690,7 +660,7 @@ pages["insights.html"] = page({
     </div>
 
     <div class="insights-main">
-      <div class="metric-grid">
+      <div class="metric-grid cols-4">
         <div class="metric">
           <div class="metric-icon">${icons.clock}</div>
           <div class="label">Total focus</div>
@@ -704,10 +674,19 @@ pages["insights.html"] = page({
           <div class="hint">Per recorded session</div>
         </div>
         <div class="metric">
+          <div class="metric-icon">${icons.clock}</div>
+          <div class="label">Longest session</div>
+          <div class="value">45m</div>
+          <div class="hint">Tue · system design notes</div>
+        </div>
+        <div class="metric">
           <div class="metric-icon">${icons.check}</div>
           <div class="label">Tasks completed</div>
           <div class="value">9</div>
-          <div class="hint">In selected period</div>
+          <div class="hint">Plan rate 71%</div>
+          <div class="spark" aria-hidden="true" title="Completion trend">
+            <span style="height:35%"></span><span style="height:55%"></span><span style="height:40%"></span><span style="height:30%"></span><span style="height:70%"></span><span style="height:65%"></span><span class="on" style="height:80%"></span>
+          </div>
         </div>
       </div>
 
@@ -719,12 +698,12 @@ pages["insights.html"] = page({
         <div class="bars" aria-hidden="true">
           ${[
             ["Thu", 65, 54],
-            ["Fri", 85, 71],
+            ["Fri", 90, 75],
             ["Sat", 40, 33],
             ["Sun", 55, 46],
             ["Mon", 90, 75],
             ["Tue", 70, 58],
-            ["Wed", 75, 63],
+            ["Wed", 70, 58],
           ]
             .map(
               ([d, label, h], i) => `
@@ -763,15 +742,15 @@ pages["insights.html"] = page({
             <span class="panel-meta">61%</span>
           </div>
           <div class="consistency-row">
-            <div class="top"><span>Read 20 minutes</span><span>73%</span></div>
+            <div class="top"><span>Read 20 minutes</span><span>73% · 3-day streak</span></div>
             <div class="progress"><span style="width:73%"></span></div>
           </div>
           <div class="consistency-row">
-            <div class="top"><span>Exercise</span><span>63%</span></div>
+            <div class="top"><span>Exercise</span><span>63% · 0-day streak</span></div>
             <div class="progress"><span style="width:63%"></span></div>
           </div>
           <div class="consistency-row">
-            <div class="top"><span>No social media before work</span><span>53%</span></div>
+            <div class="top"><span>No social media before work</span><span>53% · 5-day streak</span></div>
             <div class="progress"><span style="width:53%"></span></div>
           </div>
           <p class="muted" style="font-size:var(--fs-sm);margin:8px 0 0">Individual habits: last 30 completed days.</p>
@@ -1004,19 +983,35 @@ pages["today-phone.html"] = page({
             <button class="check" type="button"></button>
             <div class="row-body">
               <div class="row-title">Define MVP requirements</div>
-              <div class="row-sub"><span class="badge badge-high">High</span></div>
+              <div class="row-sub">${meta("Build Indie MVP", C.indie, "Today")}<span class="badge badge-high">High</span></div>
             </div>
           </div>
           <div class="list-row" style="padding:8px 2px">
-            <div class="check done">${icons.check}</div>
+            <button class="check" type="button"></button>
             <div class="row-body">
-              <div class="row-title done">Review weekly learning goals</div>
+              <div class="row-title">Outline promotion narrative</div>
+              <div class="row-sub">${meta("Ship promotion packet", C.career, "Planned")}</div>
             </div>
           </div>
           <div class="list-row" style="padding:8px 2px">
             <button class="check" type="button"></button>
             <div class="row-body">
               <div class="row-title">Draft system design notes</div>
+              <div class="row-sub">${meta("Master System Design", C.career, "Today")}</div>
+            </div>
+          </div>
+          <div class="list-row" style="padding:8px 2px">
+            <div class="check done">${icons.check}</div>
+            <div class="row-body">
+              <div class="row-title done">Review weekly learning goals</div>
+              <div class="row-sub">${meta("Master System Design", C.career, "Today")}</div>
+            </div>
+          </div>
+          <div class="list-row" style="padding:8px 2px">
+            <div class="check done">${icons.check}</div>
+            <div class="row-body">
+              <div class="row-title done">Capture idea for Sunday vlog</div>
+              <div class="row-sub">${meta("Sunday vlog series", C.indie, "Today")}</div>
             </div>
           </div>
         </div>
@@ -1026,10 +1021,11 @@ pages["today-phone.html"] = page({
             <button class="check" type="button"></button>
             <div class="row-body">
               <div class="row-title">Book gym session</div>
-              <div class="row-sub"><span class="badge badge-overdue">Overdue</span></div>
+              <div class="row-sub">${meta("Base building", C.health, "Dec 22")}<span class="badge badge-overdue">Overdue</span></div>
             </div>
           </div>
         </div>
+        <button class="link-add" type="button">Show more</button>
       </section>
 
       <section class="panel" style="padding:14px">
@@ -1039,6 +1035,14 @@ pages["today-phone.html"] = page({
           <div class="list-row" style="padding:8px 2px"><button class="check" type="button"></button><div class="row-body"><div class="row-title">Exercise</div></div></div>
           <div class="list-row" style="padding:8px 2px"><div class="check done">${icons.check}</div><div class="row-body"><div class="row-title done">No social before work</div></div></div>
         </div>
+      </section>
+
+      <section class="panel reflect-card" style="padding:14px">
+        <div>
+          <h2 class="panel-title">Daily reflection</h2>
+          <p>Close the day.</p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="review.html">Reflect</a>
       </section>
     </div>
   `,
