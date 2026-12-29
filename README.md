@@ -10,6 +10,7 @@ Phase 1 is a **responsive web app** for a single user, backed by a self-hosted N
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Layers, data, deployment, MCP extension points |
 | [docs/PRD-phase-1.md](docs/PRD-phase-1.md) | Phase 1 product requirements |
+| [docs/design/DESIGN-phase-1.md](docs/design/DESIGN-phase-1.md) | Phase 1 UX: IA, flows, FR mapping, Dark Pro mockups |
 | [AGENTS.md](AGENTS.md) | Instructions for coding agents |
 | [vendor-licenses/SOURCES.md](vendor-licenses/SOURCES.md) | Vendored skill provenance |
 
@@ -19,4 +20,4 @@ Project skills live under `.cursor/skills/` (Cursor). The same set is linked fro
 
 ## Status
 
-Documentation and agent configuration only. Application code is not in this repository yet.
+Phase 1 PRD, architecture, and design mockups are in the repo. Application code is not implemented yet.
