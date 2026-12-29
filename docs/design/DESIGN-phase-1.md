@@ -3,7 +3,7 @@
 Status: design specification for phase 1  
 Companion: [PRD](../PRD-phase-1.md) · [Mockups](mockups/) · style reference [Dark Pro](mockups/assets/style-reference-dark-pro.jpg)
 
-This document defines information architecture, navigation, core flows, and per-feature UX for FR-01–FR-10. It does not restate PRD acceptance criteria. Visual direction: **Dark Pro** — dark, compact, professional, indigo + teal. Charts stay out of Today.
+Information architecture, navigation, core flows, and per-feature UX for FR-01–FR-10. Does not restate PRD acceptance criteria. Visual direction: **Dark Pro** — dark, compact, professional, indigo + teal. Mockup UI copy is product language only; implementation rules live here and in the PRD.
 
 ## Sample screenshots
 
@@ -17,28 +17,28 @@ This document defines information architecture, navigation, core flows, and per-
 | Daily review | ![Review](mockups/screenshots/review.png) | — |
 | Insights | ![Insights](mockups/screenshots/insights.png) | — |
 
-Open interactive HTML from [mockups/index.html](mockups/index.html). Regenerate pages with `node docs/design/mockups/generate.mjs`. Capture PNGs with `node docs/design/mockups/screenshot.mjs`.
+Open HTML from [mockups/index.html](mockups/index.html). Regenerate with `node docs/design/mockups/generate.mjs`. Capture PNGs with `node docs/design/mockups/screenshot.mjs`.
+
+Sample day across all screens: **Wed Dec 17** — plan 3/5, focus 1h 10m (25m + 45m ended early + active 25m session at 18:42 remaining), habits 3/4. Areas: Career indigo, Health teal, Learning violet.
 
 ---
 
 ## 1. Information architecture
 
-Primary destinations map to jobs, not entities:
-
 | Destination | Job | Owns |
 | --- | --- | --- |
-| **Today** | Execute this local calendar day | Due / overdue / planned tasks, habit check-ins, focus entry, day stats |
-| **Tasks** | Capture and organize work | Inbox, open / scheduled / completed / archived lists |
-| **Goals** | Direct long-term outcomes | Areas, goals, projects, project task lists |
-| **Habits** | Maintain daily behaviors | Habit CRUD, check-in, streak, heatmap |
-| **Focus** | Run one timed session | Active timer, presets, today’s session history |
+| **Today** | Execute this local calendar date | Overdue, plan (due + planned), habit check-ins, light day summary |
+| **Tasks** | Capture and organize work | Inbox, open / scheduled / completed / archived |
+| **Goals** | Direct long-term outcomes | Goal list (by area), detail, projects, project tasks |
+| **Habits** | Maintain daily behaviors | Check-ins, per-habit rates/streaks, calendar heatmap, past-day edits |
+| **Focus** | Run one timed session | Active timer or start UI; today’s session history |
 | **Insights** | Review trends | Range metrics for focus, tasks, habits (no composite score) |
-| **Daily review** | Reflect on a day | Energy + notes; derived activity for that date |
-| **Settings** | Operate the install | Connection status, notifications permission, JSON export |
+| **Review** | Reflect on a day | Energy + notes; activity for that date |
+| **Settings** | Operate the install | Connection, notifications, JSON export |
 
-**Hierarchy (optional parents):** Area → Goal → Project → Task; Habit may link an Area. Entities may exist without parents. Area color/icon is the consistent label chip everywhere that area appears.
+**Hierarchy (optional parents):** Area → Goal → Project → Task; Habit may link an Area. Entities may exist without parents. Area color is the consistent chip everywhere.
 
-**What does not get a top-level home:** Areas alone (live under Goals), Projects alone (under Goals), DayRecord (opened from Today / Review / date picker).
+**No top-level home for:** Areas alone, Projects alone, DayRecord (opened via date nav / Review).
 
 ---
 
@@ -46,7 +46,7 @@ Primary destinations map to jobs, not entities:
 
 ### Desktop
 
-Left sidebar (always visible ≥900px; icon rail when narrower):
+Sidebar:
 
 1. Today  
 2. Tasks  
@@ -54,28 +54,18 @@ Left sidebar (always visible ≥900px; icon rail when narrower):
 4. Habits  
 5. Focus  
 6. Insights  
-7. System: Settings, Daily review  
+7. Review  
+8. Settings (under App)
 
-Top bar: contextual greeting + date · search affordance · **Quick Add** (global).
-
-Active session: compact timer chip in the top bar (links to Focus) when a session is active — does not replace the Focus page.
+Top bar: greeting + date · **active timer chip** (when a session is running; links to Focus) · **Quick Add**. No search control (out of scope). No user profile (no accounts).
 
 ### Phone
 
-Bottom nav (five items max):
-
-1. Today  
-2. Tasks  
-3. Goals  
-4. Habits  
-5. More → Insights, Focus, Daily review, Settings  
-
-Quick Add remains in the top bar on every phone screen.
+Bottom nav (five): Today · Tasks · Goals · Habits · More (Insights, Focus, Review, Settings). Quick Add and timer chip remain in the top bar.
 
 ### Global Quick Add
 
-Menu: New task · New habit · New goal · Start focus.  
-Task capture is title-only by default; optional fields expand on demand. Starting focus while a session is active routes to Focus with an end/discard gate.
+New task · New habit · New goal · Start focus. Task capture is title-only; optional fields expand on demand. Starting focus while a session is active opens Focus with end/discard.
 
 ---
 
@@ -96,12 +86,12 @@ flowchart LR
   Review --> Insights
 ```
 
-1. **Morning plan** — Open Today → clear Overdue (complete / reschedule / Plan today) → skim due + planned → optional add from Tasks → start Focus or check habits.  
-2. **Fast capture** — Quick Add → task title → Save → appears in Inbox (and Today only if due/planned).  
-3. **Deep work** — From Today or project task → Start focus → one session → end early / complete / discard → duration feeds Insights.  
-4. **Habit loop** — Today or Habits → toggle check → streak/heatmap update; uncheck removes the log.  
-5. **Evening close** — Daily review → optional energy + notes → confirm derived plan/focus/habits → next day starts empty of yesterday’s manual plan.  
-6. **Weekly lookback** — Insights → Last 7 / 30 days → focus by day, time by area/project, plan completion, habit consistency.
+1. **Morning plan** — Today → clear overdue → work the Plan → Focus / habits.  
+2. **Fast capture** — Quick Add → title → Inbox.  
+3. **Deep work** — Start Focus from an open task → one session → history + Insights.  
+4. **Habit loop** — Check on Today or Habits; edit past eligible days on Habits.  
+5. **Evening close** — Review → optional reflection.  
+6. **Lookback** — Insights → 7d / 30d.
 
 ---
 
@@ -109,63 +99,66 @@ flowchart LR
 
 ### FR-01 Areas
 
-- **Where:** Goals left rail + area chips on goals/projects/habits/insights.  
-- **See / do:** Create/edit name, color, optional icon; archive; browse linked goals/projects/habits.  
-- **Empty / edge:** No areas → Goals still works; chips omit area. Archived areas hidden from assign pickers, visible under “Archived areas”. History metrics keep the archived area’s recorded associations.
+- **Where:** Goal list group headers + chips on goals/projects/habits/insights.  
+- **See / do:** Create/edit name, color, optional icon; archive.  
+- **Empty / edge:** Goals without an area appear under “No area”. Archived areas hidden from assign pickers; history keeps associations.
 
 ### FR-02 Goals
 
-- **Where:** Goals primary list + detail panel.  
-- **See / do:** Title required; description, area, target date optional; status active / paused / achieved / archived; associate projects; **Mark achieved** is an explicit action (never auto from task completion). Progress shown as associated **project** bars only — no goal % achievement.  
-- **Empty / edge:** Goal with zero projects is valid. Achieved/archived live under History tab.
+- **Where:** Goals — left **goal list** grouped by area (including no area); right detail.  
+- **See / do:** Select a goal; edit; associate projects; **Mark achieved** is an explicit control (never inferred from tasks). Show project progress bars only — no goal completion %.  
+- **Empty / edge:** Goal with zero projects is valid (“No projects yet”). Achieved/archived under History.
 
 ### FR-03 Projects
 
-- **Where:** Under a goal (or unscoped list in Goals) + task subpanel.  
-- **See / do:** CRUD/status; due date; task list; progress = completed non-archived / total non-archived; explicit complete allowed with zero tasks.  
-- **Empty / edge:** Zero tasks → “No tasks · no progress” (not 0%). Archived project: tasks remain in Tasks/Today until resolved; focus history preserved.
+- **Where:** Goal detail + project task panel.  
+- **See / do:** CRUD/status; due date; tasks; progress = completed non-archived / total non-archived; explicit complete allowed with zero tasks.  
+- **Empty / edge:** Zero tasks → omit a fake 0% (UI shows task counts when present). Archived project tasks remain in Tasks/Today until resolved.
 
 ### FR-04 Tasks
 
-- **Where:** Tasks (lists) · Today (execution) · Goals project panel · Focus start source.  
-- **See / do:** Title-only create; inbox = open + unassigned; assign project (leaves inbox); deadline; priority none/low/medium/high; complete/reopen/archive/restore; add to daily plan; start focus. Completing a task does not end an active focus session.  
-- **Empty / edge:** Empty inbox shows capture CTA. Completed list keeps `completedAt` metadata. No recurrence/subtasks UI.
+- **Where:** Tasks · Today plan · Goals project panel · Focus start.  
+- **See / do:** Title-only create; inbox = open + unassigned; assign; deadline; priority; complete/reopen/archive; add to plan; start focus. Completing a task does not end an active focus session.  
+- **Empty / edge:** Empty inbox → capture CTA.
 
 ### FR-05 Today & daily planning
 
-- **Where:** Today (current day) · Daily review / date navigation (history).  
-- **See / do:** Sections — Overdue · Habits · Focus list (Due today + Planned). Stats: plan count, focus duration, habit check-ins — **no charts**. Add/remove/reorder manual plan items without changing deadlines. Deduplicate by task id when both due and planned. Completed plan items stay visible for the day.  
-- **Empty / edge:** Empty plan → “Add from Tasks” CTA. Overdue never auto-reschedules. Past days are historical; changing a deadline later does not rewrite them. Incomplete manual items do not roll forward.
+- **Where:** Today (primary); date prev/next for other days; Review for reflection.  
+- **Layout:** Light summary line (plan / focus / habits) → compact **Overdue** banner → primary **Plan** (Due today + Planned with drag handles) → secondary **Habits** column.  
+- **See / do:** Change date; add to plan; reorder planned items; start Focus on open tasks; check habits. Tasks that are both due and planned appear **once** (both badges). No charts.  
+- **Empty / edge:** Empty plan → add CTA. Overdue never auto-reschedules. Incomplete manual items do not roll forward. Past days are historical.
 
 ### FR-06 Focus / Pomodoro
 
-- **Where:** Focus page · Start from Today/task · optional top-bar chip.  
-- **See / do:** Presets 25/30/45 + custom; link task/project or unassigned; remaining time from persisted timestamps; end early; discard (excluded from metrics); history by day. Optional short break countdown never counts as focus.  
-- **Empty / edge:** Second start blocked until end/discard. After refresh, remaining time reconciles from server. Notification denial does not break the timer. Expired sessions complete once on next load.
+- **Where:** Focus page; start from Today/task; top-bar chip while active.  
+- **Active session UI:** Timer + task + End early / Discard + today’s history. **Hide** presets and start options while running.  
+- **Idle UI (not mocked as primary):** presets 25/30/45 + custom; link task/project or unassigned.  
+- **Rules (doc only):** remaining time from persisted timestamps; discard excluded from metrics; one active session.  
+- **Empty / edge:** Second start blocked until end/discard.
 
 ### FR-07 Habits
 
-- **Where:** Today (today’s eligible set) · Habits (manage + heatmap).  
-- **See / do:** Daily yes/no; optional area; check/uncheck eligible dates; streak, rate, contribution heatmap.  
-- **Empty / edge:** No habits → CTA to create. Future / pre-start / post-archive dates not checkable. Unchecked **today** does not break streak. Archive keeps logs, stops obligations.
+- **Where:** Today (today’s set) · Habits (manage + detail).  
+- **See / do:** Check/uncheck; per-habit rate + streak on each row; select a habit for past-week day toggles; December **calendar** heatmap (week rows, weekday labels, less→more legend) for aggregate activity.  
+- **Empty / edge:** Future days not checkable. Unchecked today does not break streak. Archive keeps history.
 
 ### FR-08 Daily review & history
 
-- **Where:** Daily review route; date prev/next from Today.  
-- **See / do:** Optional energy 1–5, went well, improve tomorrow; side panel of derived plan/focus/habits for that day.  
-- **Empty / edge:** Day with activity but no reflection still shows metrics. Partial reflection allowed. Same-day reopen clears that day’s plan completion; later reopen does not erase prior-day snapshot.
+- **Where:** Review in primary nav; also linked from Today.  
+- **See / do:** Date nav; optional energy 1–5 + notes; activity list for the day.  
+- **Empty / edge:** Activity without reflection still shows. Partial reflection allowed.
 
 ### FR-09 Insights
 
-- **Where:** Insights only (never Today).  
-- **See / do:** Ranges today / 7d / 30d; focus totals, session stats, by-day bars, time by project/area (+ Unassigned); tasks completed; plan completion rate; habit consistency/streaks.  
-- **Empty / edge:** Empty range → “No recorded activity” with unavailable metrics (not fake 0%). No composite productivity score, no AI copy.
+- **Where:** Insights only.  
+- **See / do:** Today / 7d / 30d; focus time, session count, average, longest; focus-by-day chart with hour labels; time by **Area | Project** toggle (+ Unassigned); tasks completed + plan rate + **completion trend** spark; per-habit consistency and streaks. No week-over-week delta copy. No composite score.  
+- **Empty / edge:** Empty range → unavailable metrics (not fake 0%).
 
 ### FR-10 Persistence & export
 
 - **Where:** Settings.  
-- **See / do:** Connection state to local server; notification permission; **Export data** → versioned JSON download; visible error if write/export fails.  
-- **Empty / edge:** No import/restore UI. Offline client without server reachability shows a blocking connection error on mutating actions.
+- **See / do:** Connection state; notification permission; Export data.  
+- **Empty / edge:** No import/restore UI.
 
 ---
 
@@ -174,38 +167,29 @@ flowchart LR
 | Token | Value | Use |
 | --- | --- | --- |
 | `--bg` | `#09090b` | App background |
-| `--surface` | `#111114` | Panels |
-| `--border` | `#27272a` | 1px panel borders |
-| `--text` / `--text-secondary` / `--text-muted` | `#fafafa` / `#a1a1aa` / `#71717a` | Hierarchy |
-| `--indigo` | `#6366f1` | Primary / high priority / active nav |
-| `--teal` | `#14b8a6` | Success, medium priority, CTAs |
+| `--surface` | `#121216` | Panels |
+| `--border` | `#2a2a32` | 1px borders |
+| `--text` / `--text-secondary` / `--text-muted` | `#fafafa` / `#c4c4cc` / `#9b9ba6` | Hierarchy (muted raised for contrast) |
+| `--indigo` / `--teal` | `#818cf8` / `#2dd4bf` | Accents |
 | `--radius-xl` | `16px` | Panels |
-| Font | Inter | UI; JetBrains Mono for times / kbd |
-| Density | 4/8 spacing | Compact professional |
-
-Area samples in mockups: Career indigo · Health teal · Learning violet — user-defined in product.
+| Font | Inter (+ system UI fallback) | JetBrains Mono for times |
 
 Full CSS: [mockups/assets/tokens.css](mockups/assets/tokens.css).
-
-**Motion:** 120–180ms hover/focus; ring progress is state, not decoration. Respect `prefers-reduced-motion`.
-
-**Icons:** SVG line icons only (no emoji as chrome). Icon search in UI UX Pro Max returned no matches for this set; Lucide-style strokes are used as the fallback.
 
 ---
 
 ## 6. Open decisions
 
-1. **Daily review in sidebar vs only from Today** — Mockups expose both a System nav link and a Today “Review day” action. Prefer keeping the System link for phase 1 discoverability; can collapse to Today-only if dogfood shows unused.  
-2. **Phone “More” contents order** — Insights first vs Focus first when a session is active. Recommendation: surface Focus at top of More when a session is active.  
-3. **Goals default landing** — Area-first rail (as mocked) vs flat goal list with area filters. Area-first matches consistent color coding; revisit if users keep many unscoped goals.  
-4. **Active focus chrome** — Top-bar chip only vs also a persistent bottom mini-bar on phone. Chip-only for phase 1 unless missed-session reports appear.  
-5. **Search** — Affordance shown; full-text search across entities is not specified in the PRD. Treat as visual placeholder until scoped.
+1. **Phone More order when a session is active** — Recommend Focus first in More while the timer chip is visible.  
+2. **Active focus on phone** — Top-bar chip only vs also a bottom mini-bar; chip-only for phase 1.  
+3. **Goal list grouping** — By area (as mocked) vs flat list with area filter chips; revisit if many unscoped goals.  
+4. **Idle Focus start layout** — Full-page presets vs modal from Quick Add / task row; not shown while a session runs.
 
 ---
 
 ## 7. Design principles applied
 
 - **One job per screen** — Today executes; Insights analyzes; Review reflects.  
-- **Progressive disclosure** — Quick Add + collapsed optional fields; detail panels on demand.  
-- **Explicit vs calculated** — Goal achievement explicit; project progress calculated; empty denominators shown as unavailable.  
-- **Dark Pro fidelity** — Deep charcoal surfaces, indigo/teal accents, dense lists, no beige/flat marketing chrome.
+- **Progressive disclosure** — Quick Add; collapsed optional task fields; detail on selection.  
+- **Explicit vs calculated** — Goal achievement explicit; project progress calculated.  
+- **Product voice** — UI never exposes implementation jargon; rules stay in this doc and the PRD.

@@ -14,7 +14,7 @@
     <header class="topbar">
       <div class="greeting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg><span>Today</span><span class="sub">Dec 17</span></div>
       <div class="topbar-actions">
-        <button class="icon-btn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+        <a class="timer-chip" href="focus.html" title="Open focus timer"><span class="pulse" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><span>18:42</span></a>
         <div class="quick-add-wrap">
           <button class="btn btn-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Quick Add</button>
           <div class="quick-add-menu" role="menu">
@@ -31,12 +31,19 @@
     <div class="page-head">
       <div>
         <h1>Today</h1>
-        <p class="lede">3 of 5 plan · 1h 10m focus</p>
+        <p class="lede">3 / 5 plan · 1h 10m · 3 / 4 habits</p>
       </div>
-      <a class="btn btn-accent btn-sm" href="focus.html">Focus</a>
+      <div class="page-head-actions">
+        <div class="date-nav">
+          <button class="btn btn-icon-sm" type="button" aria-label="Previous day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <span class="date-label">Dec 17</span>
+          <button class="btn btn-icon-sm" type="button" aria-label="Next day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        </div>
+      </div>
     </div>
-    <section class="panel" style="margin-bottom:var(--space-3)">
-      <div class="panel-head"><h2 class="panel-title">Overdue</h2></div>
+
+    <section class="overdue-banner" style="margin-bottom:var(--space-3)">
+      <div class="banner-head"><span>Overdue</span><span>1</span></div>
       <div class="list-row">
         <button class="check" type="button"></button>
         <span class="dot dot-high"></span>
@@ -46,26 +53,29 @@
         </div>
       </div>
     </section>
+
     <section class="panel" style="margin-bottom:var(--space-3)">
-      <div class="panel-head"><h2 class="panel-title">Habits</h2><span class="panel-meta">3/4</span></div>
+      <div class="panel-head"><h2 class="panel-title">Plan</h2></div>
       <div class="list">
-        <div class="list-row"><div class="check done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div><div class="row-body"><div class="row-title done">Deep work block</div></div></div>
-        <div class="list-row"><div class="check done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div><div class="row-body"><div class="row-title done">Read 20 minutes</div></div></div>
-        <div class="list-row"><button class="check" type="button"></button><div class="row-body"><div class="row-title">Plan tomorrow</div></div></div>
-      </div>
-    </section>
-    <section class="panel">
-      <div class="panel-head"><h2 class="panel-title">Focus list</h2></div>
-      <div class="list">
+        <div class="list-row">
+          <div class="check done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
+          <span class="dot dot-high"></span>
+          <div class="row-body">
+            <div class="row-title done">Ship schema migrations</div>
+            <div class="row-sub"><span class="badge badge-due">Due</span><span class="badge badge-planned">Planned</span></div>
+          </div>
+        </div>
         <div class="list-row">
           <button class="check" type="button"></button>
           <span class="dot dot-medium"></span>
           <div class="row-body">
             <div class="row-title">Draft API contracts for Today</div>
-            <div class="row-sub"><span class="badge badge-due">Due today</span></div>
+            <div class="row-sub"><span class="badge badge-due">Due</span></div>
           </div>
+          <a class="btn btn-ghost btn-sm" href="focus.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg> Focus</a>
         </div>
-        <div class="list-row">
+        <div class="list-row planned">
+          <span class="drag-handle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/></svg></span>
           <button class="check" type="button"></button>
           <span class="dot dot-low"></span>
           <div class="row-body">
@@ -73,6 +83,16 @@
             <div class="row-sub"><span class="badge badge-planned">Planned</span></div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 class="panel-title">Habits</h2><span class="panel-meta">3/4</span></div>
+      <div class="list">
+        <div class="list-row"><div class="check done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div><div class="row-body"><div class="row-title done">Deep work block</div></div></div>
+        <div class="list-row"><div class="check done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div><div class="row-body"><div class="row-title done">Read 20 minutes</div></div></div>
+        <div class="list-row"><div class="check done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div><div class="row-body"><div class="row-title done">Stretch</div></div></div>
+        <div class="list-row"><button class="check" type="button"></button><div class="row-body"><div class="row-title">Plan tomorrow</div></div></div>
       </div>
     </section>
   
