@@ -11,124 +11,126 @@
     
     <aside class="sidebar" aria-label="Primary">
       <div class="brand">
-        <div class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19c2-6 8-10 14-12"/></svg></div>
+        <div class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></div>
         <span>MeHub</span>
       </div>
+      <button class="btn-capture" type="button">
+        <span>+ Quick capture</span>
+        <span class="plus-box" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+      </button>
+      <div class="nav-section-label">Workspace</div>
       <nav class="nav">
         
-          <a href="today.html" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Today</span></a>
-          <a href="tasks.html" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Tasks</span></a>
-          <a href="goals.html" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg><span>Goals</span></a>
-          <a href="habits.html" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg><span>Habits</span></a>
-          <a href="focus.html" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><span>Focus</span></a>
+          <a href="today.html" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Today</span></a>
+          <a href="goals.html" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span>Goals</span></a>
+          <a href="tasks.html" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Tasks</span><span class="badge">7</span></a>
+          <a href="habits.html" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg><span>Habits</span></a>
           <a href="insights.html" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M8 16v-5M12 16V8M16 16v-3"/></svg><span>Insights</span></a>
-          <a href="review.html" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Review</span></a>
-        <div class="nav-section-label">App</div>
-        <a href="settings.html" class=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Settings</span></a>
       </nav>
       <div class="sidebar-footer">
-        <div class="sidebar-meta">mehub.local · connected</div>
+        <div class="motto">
+          <div class="spark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.2 6.3L19 12l-5.8 3.7L12 22l-1.2-6.3L5 12l5.8-3.7L12 2z"/></svg></div>
+          <div>Small steps, every day. Make time for what matters.</div>
+        </div>
+        <div class="sidebar-settings">
+          <span>mehub.local · connected</span>
+          <a href="settings.html" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 13a7.8 7.8 0 0 0 .1-2l2-1.2-2-3.4-2.3.6a7.4 7.4 0 0 0-1.7-1l-.3-2.4H9.8l-.3 2.4a7.4 7.4 0 0 0-1.7 1L5.5 6.4l-2 3.4 2 1.2a7.8 7.8 0 0 0 0 2l-2 1.2 2 3.4 2.3-.6a7.4 7.4 0 0 0 1.7 1l.3 2.4h4.4l.3-2.4a7.4 7.4 0 0 0 1.7-1l2.3.6 2-3.4-2-1.2z"/></svg></a>
+        </div>
       </div>
     </aside>
     <div class="main">
       
-    <header class="topbar">
-      <div class="greeting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg><span>Good evening</span><span class="sub">Wed · Dec 17</span></div>
-      <div class="topbar-actions">
-        <a class="timer-chip" href="focus.html" title="Open focus timer"><span class="pulse" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><span>18:42</span></a>
-        <div class="quick-add-wrap">
-          <button class="btn btn-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Quick Add</button>
-          <div class="quick-add-menu" role="menu">
-            <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> New task</button>
-            <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg> New habit</button>
-            <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg> New goal</button>
-            <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg> Start focus</button>
-          </div>
-        </div>
-      </div>
-    </header>
       <main class="content">
+        <div class="crumb">Habits / Daily</div>
         
     <div class="page-head">
       <div>
         <h1>Habits</h1>
-        <p class="lede">Daily check-ins and consistency over time.</p>
+        <p class="lede">Small actions become a remarkable record of consistency.</p>
       </div>
       <div class="page-head-actions">
-        <button class="btn btn-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Habit</button>
+        <button class="btn btn-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New habit</button>
       </div>
     </div>
 
-    <div class="habit-detail-grid">
-      <div class="stack">
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Today · Dec 17</h2>
-            <span class="panel-meta">3 / 4</span>
+    <div class="habits-grid">
+      <article class="habit-card">
+        <div class="habit-card-top">
+          <div class="habit-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+          <div class="titles">
+            <h2>Read 20 minutes</h2>
+            <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Career</span><span>Daily</span></div>
           </div>
-          <div class="list">
-            <div class="list-row">
-              <div class="check done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
-              <div class="row-body">
-                <div class="row-title done">Deep work block</div>
-                <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Career</span><span>12-day streak · 86%</span></div>
-              </div>
-            </div>
-            <div class="list-row">
-              <div class="check done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
-              <div class="row-body">
-                <div class="row-title done">Read 20 minutes</div>
-                <div class="row-sub"><span class="chip chip-learning"><span class="swatch"></span>Learning</span><span>7-day streak · 79%</span></div>
-              </div>
-            </div>
-            <div class="list-row">
-              <div class="check done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
-              <div class="row-body">
-                <div class="row-title done">Stretch</div>
-                <div class="row-sub"><span class="chip chip-health"><span class="swatch"></span>Health</span><span>4-day streak · 71%</span></div>
-              </div>
-            </div>
-            <div class="list-row">
-              <button class="check" type="button"></button>
-              <div class="row-body">
-                <div class="row-title">Plan tomorrow</div>
-                <div class="row-sub"><span class="muted">3-day streak · 64%</span></div>
-              </div>
-            </div>
+          <div class="habit-card-actions">
+            <div class="habit-check done" aria-label="Done today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
+            <button class="btn-icon-sm" type="button" aria-label="Habit menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></button>
           </div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Deep work block</h2>
-            <span class="panel-meta">This week</span>
-          </div>
-          <div class="mini-week" aria-label="Past week check-ins">
-            <div class="mini-day"><span class="d">Th</span><div class="mark on"></div></div>
-            <div class="mini-day"><span class="d">Fr</span><div class="mark on"></div></div>
-            <div class="mini-day"><span class="d">Sa</span><div class="mark miss"></div></div>
-            <div class="mini-day"><span class="d">Su</span><div class="mark on"></div></div>
-            <div class="mini-day"><span class="d">Mo</span><div class="mark on"></div></div>
-            <div class="mini-day"><span class="d">Tu</span><div class="mark on"></div></div>
-            <div class="mini-day today"><span class="d">We</span><div class="mark on"></div></div>
-          </div>
-          <p class="muted" style="margin-top:var(--space-3);font-size:var(--fs-sm)">Past days can be checked or cleared.</p>
-        </section>
-      </div>
-
-      <section class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">December</h2>
-          <span class="panel-meta">All habits</span>
         </div>
-        
-    <div class="cal-heat" aria-label="December habit activity"><div class="dow"></div><div class="dow">M</div><div class="dow">T</div><div class="dow">W</div><div class="dow">T</div><div class="dow">F</div><div class="dow">S</div><div class="dow">S</div><div class="wk">1</div><div class="heat l2" title="Dec 1"></div><div class="heat l3" title="Dec 2"></div><div class="heat l4" title="Dec 3"></div><div class="heat l3" title="Dec 4"></div><div class="heat l2" title="Dec 5"></div><div class="heat l1" title="Dec 6"></div><div class="heat l2" title="Dec 7"></div><div class="wk">8</div><div class="heat l3" title="Dec 8"></div><div class="heat l4" title="Dec 9"></div><div class="heat l4" title="Dec 10"></div><div class="heat l2" title="Dec 11"></div><div class="heat l3" title="Dec 12"></div><div class="heat l1" title="Dec 13"></div><div class="heat l2" title="Dec 14"></div><div class="wk">15</div><div class="heat l4" title="Dec 15"></div><div class="heat l3" title="Dec 16"></div><div class="heat l4" title="Dec 17"></div><div class="heat future" title="Upcoming"></div><div class="heat future" title="Upcoming"></div><div class="heat future" title="Upcoming"></div><div class="heat future" title="Upcoming"></div><div class="wk">22</div><div class="heat future" title="Upcoming"></div><div class="heat future" title="Upcoming"></div><div class="heat future" title="Upcoming"></div><div class="heat future" title="Upcoming"></div><div class="heat future" title="Upcoming"></div><div class="heat future" title="Upcoming"></div><div class="heat future" title="Upcoming"></div><div class="wk">29</div><div class="heat future" title="Upcoming"></div><div class="heat future" title="Upcoming"></div><div class="heat future" title="Upcoming"></div><div class="heat" style="visibility:hidden"></div><div class="heat" style="visibility:hidden"></div><div class="heat" style="visibility:hidden"></div><div class="heat" style="visibility:hidden"></div></div>
-    <div class="heat-legend">
-      <span>Less</span>
-      <div class="heat"></div><div class="heat l1"></div><div class="heat l2"></div><div class="heat l3"></div><div class="heat l4"></div>
-      <span>More</span>
-    </div>
-      </section>
+        <div class="heatmap-label">Last 15 weeks</div>
+        <div class="habit-heat" aria-label="Read 20 minutes heatmap"><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on today"></div></div>
+        <div class="habit-stats">
+          <div>
+            <div class="stat-value">3 days</div>
+            <div class="stat-label">Current streak</div>
+          </div>
+          <div>
+            <div class="stat-value">73%</div>
+            <div class="stat-label">30-day completion</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="habit-card">
+        <div class="habit-card-top">
+          <div class="habit-icon health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
+          <div class="titles">
+            <h2>Exercise</h2>
+            <div class="row-sub"><span class="chip chip-health"><span class="swatch"></span>Health</span><span>Daily</span></div>
+          </div>
+          <div class="habit-card-actions">
+            <button class="habit-check" type="button" aria-label="Check today"></button>
+            <button class="btn-icon-sm" type="button" aria-label="Habit menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></button>
+          </div>
+        </div>
+        <div class="heatmap-label">Last 15 weeks</div>
+        <div class="habit-heat" aria-label="Exercise heatmap"><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell today"></div></div>
+        <div class="habit-stats">
+          <div>
+            <div class="stat-value">0 days</div>
+            <div class="stat-label">Current streak</div>
+          </div>
+          <div>
+            <div class="stat-value">63%</div>
+            <div class="stat-label">30-day completion</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="habit-card">
+        <div class="habit-card-top">
+          <div class="habit-icon indie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
+          <div class="titles">
+            <h2>No social media before work</h2>
+            <div class="row-sub"><span class="chip chip-indie"><span class="swatch"></span>Indie</span><span>Daily</span></div>
+          </div>
+          <div class="habit-card-actions">
+            <div class="habit-check done" aria-label="Done today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
+            <button class="btn-icon-sm" type="button" aria-label="Habit menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></button>
+          </div>
+        </div>
+        <div class="heatmap-label">Last 15 weeks</div>
+        <div class="habit-heat" aria-label="No social media heatmap"><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on today"></div></div>
+        <div class="habit-stats">
+          <div>
+            <div class="stat-value">5 days</div>
+            <div class="stat-label">Current streak</div>
+          </div>
+          <div>
+            <div class="stat-value">53%</div>
+            <div class="stat-label">30-day completion</div>
+          </div>
+        </div>
+      </article>
     </div>
   
       </main>

@@ -30,13 +30,13 @@ if (!chromeBin) {
 }
 
 const shots = [
-  { file: "today.html", name: "today", width: 1440, height: 900 },
-  { file: "tasks.html", name: "tasks", width: 1440, height: 900 },
-  { file: "goals.html", name: "goals", width: 1440, height: 900 },
+  { file: "today.html", name: "today", width: 1440, height: 980 },
+  { file: "tasks.html", name: "tasks", width: 1440, height: 920 },
+  { file: "goals.html", name: "goals", width: 1440, height: 980 },
   { file: "focus.html", name: "focus", width: 1440, height: 900 },
-  { file: "habits.html", name: "habits", width: 1440, height: 900 },
-  { file: "review.html", name: "review", width: 1440, height: 900 },
-  { file: "insights.html", name: "insights", width: 1440, height: 900 },
+  { file: "habits.html", name: "habits", width: 1440, height: 980 },
+  { file: "review.html", name: "review", width: 1440, height: 920 },
+  { file: "insights.html", name: "insights", width: 1440, height: 980 },
   { file: "settings.html", name: "settings", width: 1440, height: 900 },
   { file: "today-phone.html", name: "today-phone", width: 390, height: 844 },
   { file: "focus-phone.html", name: "focus-phone", width: 390, height: 844 },
@@ -183,10 +183,33 @@ try {
     await cdp.send("Page.navigate", { url });
     await sleep(800);
 
+    // Measure full document height so tall screens (goals/habits/insights) are not cropped.
+    const metrics = await cdp.send("Runtime.evaluate", {
+      expression: `(() => {
+        const el = document.documentElement;
+        const body = document.body;
+        return Math.max(
+          el.scrollHeight, el.offsetHeight, el.clientHeight,
+          body ? body.scrollHeight : 0, body ? body.offsetHeight : 0
+        );
+      })()`,
+      returnByValue: true,
+    });
+    const fullHeight = Math.max(shot.height, Number(metrics.result?.value) || shot.height);
+    if (fullHeight > shot.height && shot.width >= 500) {
+      await cdp.send("Emulation.setDeviceMetricsOverride", {
+        width: shot.width,
+        height: fullHeight,
+        deviceScaleFactor: 2,
+        mobile: false,
+      });
+      await sleep(200);
+    }
+
     const { data } = await cdp.send("Page.captureScreenshot", {
       format: "png",
       fromSurface: true,
-      captureBeyondViewport: false,
+      captureBeyondViewport: true,
     });
     const buf = Buffer.from(data, "base64");
     writeFileSync(png, buf);
