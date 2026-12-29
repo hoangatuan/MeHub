@@ -1,0 +1,92 @@
+/* MeHub Dark Pro — design tokens (phase 1 mockups) */
+
+:root {
+  /* Surfaces */
+  --bg: #09090b;
+  --bg-elevated: #0c0c0f;
+  --surface: #121216;
+  --surface-hover: #1a1a20;
+  --surface-active: #1e1e26;
+  --border: #2a2a32;
+  --border-subtle: #222228;
+  --border-strong: #3f3f4a;
+
+  /* Text — raised muted contrast vs first pass */
+  --text: #fafafa;
+  --text-secondary: #c4c4cc;
+  --text-muted: #9b9ba6;
+  --text-inverse: #09090b;
+
+  /* Accents */
+  --indigo: #818cf8;
+  --indigo-deep: #6366f1;
+  --indigo-soft: rgba(99, 102, 241, 0.18);
+  --indigo-mid: rgba(99, 102, 241, 0.4);
+  --teal: #2dd4bf;
+  --teal-deep: #14b8a6;
+  --teal-soft: rgba(20, 184, 166, 0.18);
+  --teal-mid: rgba(20, 184, 166, 0.4);
+  --violet: #a78bfa;
+  --amber: #fbbf24;
+  --rose: #fb7185;
+  --success: var(--teal);
+  --warning: var(--amber);
+  --danger: var(--rose);
+
+  --primary: var(--indigo-deep);
+  --primary-soft: var(--indigo-soft);
+  --accent: var(--teal-deep);
+  --accent-soft: var(--teal-soft);
+  --focus-ring: var(--teal);
+
+  --priority-high: var(--indigo);
+  --priority-medium: var(--teal);
+  --priority-low: #8b8b96;
+
+  --area-career: #818cf8;
+  --area-health: #2dd4bf;
+  --area-learning: #a78bfa;
+
+  --font: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --fs-xs: 0.6875rem;
+  --fs-sm: 0.75rem;
+  --fs-md: 0.8125rem;
+  --fs-base: 0.875rem;
+  --fs-lg: 1rem;
+  --fs-xl: 1.125rem;
+  --fs-2xl: 1.5rem;
+  --fs-3xl: 2rem;
+  --lh-tight: 1.25;
+  --lh-normal: 1.45;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  --sidebar-w: 220px;
+  --header-h: 56px;
+  --bottom-nav-h: 64px;
+  --content-max: 1120px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+  }
+}
