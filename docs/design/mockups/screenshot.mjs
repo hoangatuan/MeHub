@@ -30,13 +30,13 @@ if (!chromeBin) {
 }
 
 const shots = [
-  { file: "today.html", name: "today", width: 1440, height: 900 },
-  { file: "tasks.html", name: "tasks", width: 1440, height: 900 },
-  { file: "goals.html", name: "goals", width: 1440, height: 900 },
+  { file: "today.html", name: "today", width: 1440, height: 980 },
+  { file: "tasks.html", name: "tasks", width: 1440, height: 920 },
+  { file: "goals.html", name: "goals", width: 1440, height: 980 },
   { file: "focus.html", name: "focus", width: 1440, height: 900 },
-  { file: "habits.html", name: "habits", width: 1440, height: 900 },
-  { file: "review.html", name: "review", width: 1440, height: 900 },
-  { file: "insights.html", name: "insights", width: 1440, height: 900 },
+  { file: "habits.html", name: "habits", width: 1440, height: 980 },
+  { file: "review.html", name: "review", width: 1440, height: 920 },
+  { file: "insights.html", name: "insights", width: 1440, height: 980 },
   { file: "settings.html", name: "settings", width: 1440, height: 900 },
   { file: "today-phone.html", name: "today-phone", width: 390, height: 844 },
   { file: "focus-phone.html", name: "focus-phone", width: 390, height: 844 },

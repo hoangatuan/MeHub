@@ -41,7 +41,7 @@ A self-hosted Node server with SQLite on the owner's home machine **is in scope*
 
 ### Design note (brief)
 
-Product name: **MeHub**. Visual direction: dark, compact, professional, with indigo and teal accents. **Today** is for execution. Charts and insights live in a separate Insights/Overview area. Do not treat detailed layouts, navigation chrome, or component specs as phase 1 requirements; keep the product focused on features and behavior. When implementing UI, follow this direction and the project agent design skills.
+Product name: **MeHub**. Visual direction: light Soft Sage — softly green-tinted background, white cards, forest-green primary. **Today** is for execution (summary metrics, plan, habits, inline focus, reflection entry). Charts and trend insights live only in Insights — keep Goal progress charts and Focus-this-week panels off Today. Primary navigation is five items: Today, Goals, Tasks, Habits, Insights; Focus, Review, and Settings are secondary. No user account or profile chrome. Do not treat detailed layouts, navigation chrome, or component specs as phase 1 requirements; keep the product focused on features and behavior. When implementing UI, follow this direction, [DESIGN-phase-1.md](design/DESIGN-phase-1.md), and the project agent design skills.
 
 ## 3. Domain terminology
 
@@ -437,7 +437,7 @@ Adapted from the attached Personal Execution System V1 requirements (`v1-require
 | No backend; local-only device persistence | Self-hosted Node server with SQLite is in scope; server is source of truth |
 | Offline = app works without network | Server needs no internet; clients must reach the server; no offline two-way sync |
 | Local notifications via UserNotifications | Browser Notification API where available; timer remains correct without notifications |
-| Unnamed product; no branding | Product name MeHub; brief dark/indigo-teal direction; Insights separate from Today |
+| Unnamed product; no branding | Product name MeHub; Soft Sage (light green) direction; Insights separate from Today; five-item primary nav |
 | Backend listed as out of scope | Accounts, multi-user, and cloud sync remain out; self-hosted single-user backend is in |
 
 ## 14. Product references

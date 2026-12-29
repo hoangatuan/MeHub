@@ -1,62 +1,66 @@
-/* MeHub Dark Pro — design tokens (phase 1 mockups) */
+/* MeHub Soft Sage — design tokens (phase 1 mockups) */
 
 :root {
   /* Surfaces */
-  --bg: #09090b;
-  --bg-elevated: #0c0c0f;
-  --surface: #121216;
-  --surface-hover: #1a1a20;
-  --surface-active: #1e1e26;
-  --border: #2a2a32;
-  --border-subtle: #222228;
-  --border-strong: #3f3f4a;
+  --bg: #f4f7f5;
+  --bg-sidebar: #ffffff;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: #f0f4f1;
+  --surface-hover: #e8efe9;
+  --surface-active: #e2ebe4;
+  --border: #e2e8e4;
+  --border-subtle: #edf1ee;
+  --border-strong: #c9d4cd;
 
-  /* Text — raised muted contrast vs first pass */
-  --text: #fafafa;
-  --text-secondary: #c4c4cc;
-  --text-muted: #9b9ba6;
-  --text-inverse: #09090b;
+  /* Text */
+  --text: #15231c;
+  --text-secondary: #5a6b62;
+  --text-muted: #84948b;
+  --text-inverse: #ffffff;
 
-  /* Accents */
-  --indigo: #818cf8;
-  --indigo-deep: #6366f1;
-  --indigo-soft: rgba(99, 102, 241, 0.18);
-  --indigo-mid: rgba(99, 102, 241, 0.4);
-  --teal: #2dd4bf;
-  --teal-deep: #14b8a6;
-  --teal-soft: rgba(20, 184, 166, 0.18);
-  --teal-mid: rgba(20, 184, 166, 0.4);
-  --violet: #a78bfa;
-  --amber: #fbbf24;
-  --rose: #fb7185;
-  --success: var(--teal);
+  /* Primary — forest green */
+  --green: #1b4332;
+  --green-mid: #2d6a4f;
+  --green-soft: #e8f2ec;
+  --green-softer: #f0f7f3;
+  --green-track: #dce8e1;
+  --green-bar: #95b8a5;
+
+  --primary: var(--green);
+  --primary-soft: var(--green-soft);
+  --accent: var(--green-mid);
+  --accent-soft: var(--green-soft);
+  --focus-ring: var(--green-mid);
+  --success: var(--green-mid);
+
+  /* Status */
+  --amber: #c2783b;
+  --amber-soft: #f8ebe0;
+  --rose: #c45c5c;
+  --rose-soft: #f8e8e8;
   --warning: var(--amber);
   --danger: var(--rose);
 
-  --primary: var(--indigo-deep);
-  --primary-soft: var(--indigo-soft);
-  --accent: var(--teal-deep);
-  --accent-soft: var(--teal-soft);
-  --focus-ring: var(--teal);
+  --priority-high: var(--amber);
+  --priority-medium: var(--green-mid);
+  --priority-low: var(--text-muted);
 
-  --priority-high: var(--indigo);
-  --priority-medium: var(--teal);
-  --priority-low: #8b8b96;
+  /* Areas */
+  --area-career: #3b82f6;
+  --area-indie: #2d6a4f;
+  --area-health: #e67e22;
 
-  --area-career: #818cf8;
-  --area-health: #2dd4bf;
-  --area-learning: #a78bfa;
-
-  --font: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --fs-xs: 0.6875rem;
   --fs-sm: 0.75rem;
   --fs-md: 0.8125rem;
   --fs-base: 0.875rem;
-  --fs-lg: 1rem;
+  --fs-lg: 0.9375rem;
   --fs-xl: 1.125rem;
   --fs-2xl: 1.5rem;
-  --fs-3xl: 2rem;
+  --fs-3xl: 1.75rem;
   --lh-tight: 1.25;
   --lh-normal: 1.45;
 
@@ -74,11 +78,12 @@
   --radius-xl: 16px;
   --radius-full: 9999px;
 
-  --sidebar-w: 220px;
-  --header-h: 56px;
+  --sidebar-w: 232px;
+  --header-h: 0px;
   --bottom-nav-h: 64px;
-  --content-max: 1120px;
+  --content-max: 1180px;
 
+  --shadow-card: 0 1px 2px rgba(21, 35, 28, 0.04);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 120ms;
   --dur: 180ms;

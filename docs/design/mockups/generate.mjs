@@ -3,7 +3,31 @@
  * Generates static MeHub phase-1 mockup HTML from shared shell + page bodies.
  * Rerun: node docs/design/mockups/generate.mjs
  *
- * Sample day: Wed Dec 17, 2025. Keep counts/colors/times aligned across screens.
+ * Shared sample day: Wed Dec 24, 2025. Keep counts/colors/times aligned across screens.
+ *
+ * Dataset snapshot
+ * ----------------
+ * Areas: Career (blue), Indie (green), Health (orange)
+ * Goals (no numeric targets):
+ *   1. Become a Staff Engineer · Career · Active · Target Mar 30
+ *      - Master System Design 4/6 (67%)
+ *      - Ship promotion packet 0/3 (0%)
+ *   2. Launch my first indie app · Indie · Active · Target Feb 15
+ *      - Build Indie MVP 2/5 (40%)
+ *      - Sunday vlog series 1/4 (25%)
+ *   3. Run a half marathon · Health · Active · Target Apr 12
+ *      - Base building 3/4 (75%)
+ *      - Race prep 0/2 (0%)
+ * Today plan: 2/5 done · Focus today 1h 10m (2 sessions) · Habits 2/3
+ * Tasks badge (open): 7
+ * Habits:
+ *   Read 20 minutes · Career · Daily · streak 3 · 30d 73% · done today
+ *   Exercise · Health · Daily · streak 0 · 30d 63% · open today
+ *   No social media before work · Indie · Daily · streak 5 · 30d 53% · done today
+ * Insights (7d): focus 8h 0m / 14 sessions / avg 34m · tasks completed 9
+ *   Focus by day (min): Th 65, Fr 85, Sa 40, Su 55, Mo 90, Tu 70, We 75
+ *   Time by area: Career 5h 15m, Indie 2h 45m
+ *   Habit consistency overall 61%
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -12,93 +36,80 @@ import { fileURLToPath } from "node:url";
 const root = dirname(fileURLToPath(import.meta.url));
 
 const icons = {
-  today: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+  logo: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>`,
+  today: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
+  goals: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>`,
   tasks: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
-  goals: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>`,
-  habits: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>`,
-  focus: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>`,
+  habits: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>`,
   insights: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M8 16v-5M12 16V8M16 16v-3"/></svg>`,
-  settings: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
+  settings: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 13a7.8 7.8 0 0 0 .1-2l2-1.2-2-3.4-2.3.6a7.4 7.4 0 0 0-1.7-1l-.3-2.4H9.8l-.3 2.4a7.4 7.4 0 0 0-1.7 1L5.5 6.4l-2 3.4 2 1.2a7.8 7.8 0 0 0 0 2l-2 1.2 2 3.4 2.3-.6a7.4 7.4 0 0 0 1.7 1l.3 2.4h4.4l.3-2.4a7.4 7.4 0 0 0 1.7-1l2.3.6 2-3.4-2-1.2z"/></svg>`,
   plus: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
-  moon: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg>`,
   check: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>`,
   play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>`,
   more: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>`,
-  leaf: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M5 19c2-6 8-10 14-12"/></svg>`,
   chevL: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
   chevR: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>`,
-  grip: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/></svg>`,
-  review: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  spark: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.2 6.3L19 12l-5.8 3.7L12 22l-1.2-6.3L5 12l5.8-3.7L12 2z"/></svg>`,
+  search: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>`,
+  book: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  heart: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>`,
+  phone: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  target: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>`,
+  pencil: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>`,
+  chevDown: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`,
 };
 
 const nav = [
   { id: "today", href: "today.html", label: "Today", icon: "today" },
-  { id: "tasks", href: "tasks.html", label: "Tasks", icon: "tasks" },
   { id: "goals", href: "goals.html", label: "Goals", icon: "goals" },
+  { id: "tasks", href: "tasks.html", label: "Tasks", icon: "tasks", badge: "7" },
   { id: "habits", href: "habits.html", label: "Habits", icon: "habits" },
-  { id: "focus", href: "focus.html", label: "Focus", icon: "focus" },
   { id: "insights", href: "insights.html", label: "Insights", icon: "insights" },
-  { id: "review", href: "review.html", label: "Review", icon: "review" },
 ];
 
 function sidebar(active) {
   return `
     <aside class="sidebar" aria-label="Primary">
       <div class="brand">
-        <div class="brand-mark">${icons.leaf}</div>
+        <div class="brand-mark">${icons.logo}</div>
         <span>MeHub</span>
       </div>
+      <button class="btn-capture" type="button">
+        <span>+ Quick capture</span>
+        <span class="plus-box" aria-hidden="true">${icons.plus}</span>
+      </button>
+      <div class="nav-section-label">Workspace</div>
       <nav class="nav">
         ${nav
           .map(
             (n) => `
-          <a href="${n.href}" class="${n.id === active ? "active" : ""}">${icons[n.icon]}<span>${n.label}</span></a>`
+          <a href="${n.href}" class="${n.id === active ? "active" : ""}">${icons[n.icon]}<span>${n.label}</span>${
+              n.badge ? `<span class="badge">${n.badge}</span>` : ""
+            }</a>`
           )
           .join("")}
-        <div class="nav-section-label">App</div>
-        <a href="settings.html" class="${active === "settings" ? "active" : ""}">${icons.settings}<span>Settings</span></a>
       </nav>
       <div class="sidebar-footer">
-        <div class="sidebar-meta">mehub.local · connected</div>
-      </div>
-    </aside>`;
-}
-
-function timerChip() {
-  return `<a class="timer-chip" href="focus.html" title="Open focus timer"><span class="pulse" aria-hidden="true"></span>${icons.focus}<span>18:42</span></a>`;
-}
-
-function topbar({
-  greeting = "Good evening",
-  sub = "Wed · Dec 17",
-  quickOpen = false,
-  showTimer = true,
-} = {}) {
-  return `
-    <header class="topbar">
-      <div class="greeting">${icons.moon}<span>${greeting}</span><span class="sub">${sub}</span></div>
-      <div class="topbar-actions">
-        ${showTimer ? timerChip() : ""}
-        <div class="quick-add-wrap${quickOpen ? " open" : ""}">
-          <button class="btn btn-primary" type="button">${icons.plus} Quick Add</button>
-          <div class="quick-add-menu" role="menu">
-            <button type="button">${icons.tasks} New task</button>
-            <button type="button">${icons.habits} New habit</button>
-            <button type="button">${icons.goals} New goal</button>
-            <button type="button">${icons.focus} Start focus</button>
-          </div>
+        <div class="motto">
+          <div class="spark">${icons.spark}</div>
+          <div>Small steps, every day. Make time for what matters.</div>
+        </div>
+        <div class="sidebar-settings">
+          <span>mehub.local · connected</span>
+          <a href="settings.html" aria-label="Settings">${icons.settings}</a>
         </div>
       </div>
-    </header>`;
+    </aside>`;
 }
 
 function bottomNav(active) {
   const items = [
     { id: "today", href: "today-phone.html", label: "Today", icon: "today" },
-    { id: "tasks", href: "tasks.html", label: "Tasks", icon: "tasks" },
     { id: "goals", href: "goals.html", label: "Goals", icon: "goals" },
+    { id: "tasks", href: "tasks.html", label: "Tasks", icon: "tasks" },
     { id: "habits", href: "habits.html", label: "Habits", icon: "habits" },
-    { id: "more", href: "insights.html", label: "More", icon: "more" },
+    { id: "insights", href: "insights.html", label: "Insights", icon: "insights" },
   ];
   return `
     <nav class="bottom-nav" aria-label="Phone">
@@ -111,7 +122,10 @@ function bottomNav(active) {
     </nav>`;
 }
 
-function page({ title, active, body, phone = false, topbarOpts = {}, bottom = null }) {
+function page({ title, active, body, phone = false, crumb = null, bottom = null, phoneTop = true }) {
+  const crumbHtml = crumb
+    ? `<div class="crumb">${crumb}</div>`
+    : "";
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -124,8 +138,13 @@ function page({ title, active, body, phone = false, topbarOpts = {}, bottom = nu
   <div class="app${phone ? " phone" : ""}">
     ${phone ? "" : sidebar(active)}
     <div class="main">
-      ${topbar(topbarOpts)}
+      ${
+        phone && phoneTop
+          ? `<div class="phone-top"><div class="brand-mini">MeHub</div><div class="actions"><button class="btn btn-icon-sm" type="button" aria-label="Quick capture">${icons.plus}</button><a class="btn btn-icon-sm" href="settings.html" aria-label="Settings">${icons.settings}</a></div></div>`
+          : ""
+      }
       <main class="content">
+        ${crumbHtml}
         ${body}
       </main>
       ${phone ? bottomNav(bottom || active) : ""}
@@ -137,45 +156,29 @@ function page({ title, active, body, phone = false, topbarOpts = {}, bottom = nu
 }
 
 function playBtn() {
-  return `<a class="btn btn-ghost btn-sm" href="focus.html">${icons.play} Focus</a>`;
+  return `<a class="btn-icon-sm" href="focus.html" aria-label="Start focus">${icons.play}</a>`;
 }
 
-/** Dec 2025 calendar heatmap: 5 weeks × 7 days, Mon-first, today = Wed Dec 17 */
-function calendarHeatmap() {
-  // Levels for Dec 1 (Mon) … Dec 17 (Wed) and blank future cells through Dec 28 week end
-  // Week rows: Dec 1–7, 8–14, 15–21, 22–28, 29–31+pad
-  const levels = [
-    // week of Dec 1 (Mon)
-    2, 3, 4, 3, 2, 1, 2,
-    // Dec 8
-    3, 4, 4, 2, 3, 1, 2,
-    // Dec 15–17 then future
-    4, 3, 4, 0, 0, 0, 0,
-    // Dec 22–28 future
-    0, 0, 0, 0, 0, 0, 0,
-    // Dec 29–31 + pad
-    0, 0, 0, -1, -1, -1, -1,
-  ];
-  const dow = ["", "M", "T", "W", "T", "F", "S", "S"];
-  const weeks = ["", "1", "8", "15", "22", "29"];
-  let cells = dow.map((d) => `<div class="dow">${d}</div>`).join("");
-  for (let w = 0; w < 5; w++) {
-    cells += `<div class="wk">${weeks[w + 1]}</div>`;
-    for (let d = 0; d < 7; d++) {
-      const i = w * 7 + d;
-      const l = levels[i];
-      if (l < 0) cells += `<div class="heat" style="visibility:hidden"></div>`;
-      else if (i > 16) cells += `<div class="heat future" title="Upcoming"></div>`;
-      else cells += `<div class="heat${l ? ` l${l}` : ""}" title="Dec ${i + 1}"></div>`;
-    }
-  }
-  return `
-    <div class="cal-heat" aria-label="December habit activity">${cells}</div>
-    <div class="heat-legend">
-      <span>Less</span>
-      <div class="heat"></div><div class="heat l1"></div><div class="heat l2"></div><div class="heat l3"></div><div class="heat l4"></div>
-      <span>More</span>
-    </div>`;
+function moreBtn() {
+  return `<button class="btn-icon-sm" type="button" aria-label="More">${icons.more}</button>`;
+}
+
+/** 15-week habit heatmap cells; denser near today (last cell). */
+function habitHeatmap(seed) {
+  const patterns = {
+    read: [1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    exercise: [1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0],
+    nosocial: [0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1],
+  };
+  const bits = patterns[seed] || patterns.read;
+  // Show last 105 days as 15 cols × 7 rows (weeks as columns, Mon→Sun rows)
+  const cells = bits.slice(-105);
+  return cells
+    .map((v, i) => {
+      const cls = v ? (i % 11 === 3 ? "mid" : "on") : "";
+      return `<div class="cell${cls ? ` ${cls}` : ""}"></div>`;
+    })
+    .join("");
 }
 
 const pages = {};
@@ -183,7 +186,7 @@ const pages = {};
 pages["today.html"] = page({
   title: "Today",
   active: "today",
-  topbarOpts: { greeting: "Good evening", sub: "Wed · Dec 17" },
+  crumb: "Today / Wed, Dec 24",
   body: `
     <div class="page-head">
       <div>
@@ -193,137 +196,275 @@ pages["today.html"] = page({
       <div class="page-head-actions">
         <div class="date-nav" aria-label="Change date">
           <button class="btn btn-icon-sm" type="button" aria-label="Previous day">${icons.chevL}</button>
-          <span class="date-label">Wed, Dec 17</span>
+          <span class="date-label">Wed, Dec 24</span>
           <button class="btn btn-icon-sm" type="button" aria-label="Next day">${icons.chevR}</button>
         </div>
-        <a class="btn btn-ghost btn-sm" href="review.html">Review</a>
+        <a class="btn btn-outline btn-sm" href="review.html">${icons.pencil} Reflect</a>
       </div>
     </div>
 
-    <div class="summary-line">
-      <span><strong>3 / 5</strong> plan done</span>
-      <span class="sep" aria-hidden="true"></span>
-      <span><strong>1h 10m</strong> focused</span>
-      <span class="sep" aria-hidden="true"></span>
-      <span><strong>3 / 4</strong> habits</span>
+    <div class="summary-cards">
+      <div class="summary-card">
+        <div class="label">Task progress</div>
+        <div class="value">2 / 5</div>
+        <div class="progress thin"><span style="width:40%"></span></div>
+        <div class="hint">3 remaining</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Focus time</div>
+        <div class="value">1h 10m</div>
+        <div class="hint">2 sessions</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Habits</div>
+        <div class="value">2 / 3</div>
+        <div class="progress thin"><span style="width:67%"></span></div>
+        <div class="hint">67% complete</div>
+      </div>
     </div>
 
-    <div class="today-layout">
+    <div class="today-grid">
       <div class="stack">
-        <section class="overdue-banner">
-          <div class="banner-head"><span>Overdue</span><span>1</span></div>
-          <div class="list-row">
-            <button class="check" type="button" aria-label="Complete"></button>
-            <span class="dot dot-high" title="High"></span>
-            <div class="row-body">
-              <div class="row-title">Rewrite auth error paths</div>
-              <div class="row-sub"><span class="badge badge-overdue">Dec 15</span><span class="chip chip-career"><span class="swatch"></span>Career</span></div>
-            </div>
-            <div class="row-actions">
-              <button class="btn btn-ghost btn-sm" type="button">Plan</button>
-              <button class="btn btn-ghost btn-sm" type="button">Reschedule</button>
-            </div>
-          </div>
-        </section>
-
         <section class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">Plan</h2>
-            <button class="btn btn-ghost btn-sm" type="button">${icons.plus} Add task</button>
+            <h2 class="panel-title">Today’s tasks <span class="count-pill">5</span></h2>
+            <div class="segmented" role="tablist">
+              <button type="button" class="active">All</button>
+              <button type="button">Open</button>
+              <button type="button">Done</button>
+            </div>
           </div>
-
-          <div class="section-label"><span>Due today</span></div>
           <div class="list">
             <div class="list-row">
-              <div class="check done">${icons.check}</div>
-              <span class="dot dot-high"></span>
+              <button class="check" type="button" aria-label="Complete"></button>
               <div class="row-body">
-                <div class="row-title done">Ship schema migrations</div>
-                <div class="row-sub"><span class="badge badge-due">Due today</span><span class="badge badge-planned">Planned</span><span class="chip chip-career"><span class="swatch"></span>MeHub phase 1</span></div>
+                <div class="row-title">Define MVP requirements</div>
+                <div class="row-sub"><span class="chip chip-indie"><span class="swatch"></span>Build Indie MVP</span><span class="badge badge-today">Today</span><span class="badge badge-high">High</span></div>
               </div>
+              <div class="row-actions">${playBtn()}${moreBtn()}</div>
+            </div>
+            <div class="list-row">
+              <div class="check done">${icons.check}</div>
+              <div class="row-body">
+                <div class="row-title done">Review weekly learning goals</div>
+                <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Master System Design</span><span class="badge badge-today">Today</span></div>
+              </div>
+              <div class="row-actions">${moreBtn()}</div>
             </div>
             <div class="list-row">
               <button class="check" type="button" aria-label="Complete"></button>
-              <span class="dot dot-medium"></span>
               <div class="row-body">
-                <div class="row-title">Draft API contracts for Today</div>
-                <div class="row-sub"><span class="badge badge-due">Due today</span><span class="chip chip-career"><span class="swatch"></span>MeHub phase 1</span></div>
+                <div class="row-title">Outline promotion narrative</div>
+                <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Ship promotion packet</span><span class="badge badge-planned">Planned</span></div>
               </div>
-              <div class="row-actions">${playBtn()}</div>
+              <div class="row-actions">${playBtn()}${moreBtn()}</div>
+            </div>
+            <div class="list-row">
+              <div class="check done">${icons.check}</div>
+              <div class="row-body">
+                <div class="row-title done">Capture idea for Sunday vlog</div>
+                <div class="row-sub"><span class="chip chip-indie"><span class="swatch"></span>Sunday vlog series</span><span class="badge badge-today">Today</span></div>
+              </div>
+              <div class="row-actions">${moreBtn()}</div>
+            </div>
+            <div class="list-row">
+              <button class="check" type="button" aria-label="Complete"></button>
+              <div class="row-body">
+                <div class="row-title">Draft system design notes</div>
+                <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Master System Design</span><span class="badge badge-due">Due today</span><span class="badge badge-planned">Planned</span></div>
+              </div>
+              <div class="row-actions">${playBtn()}${moreBtn()}</div>
             </div>
           </div>
 
-          <div class="section-label" style="margin-top: var(--space-3)"><span>Planned</span></div>
+          <div class="section-label"><span>Overdue</span></div>
           <div class="list">
-            <div class="list-row planned">
-              <span class="drag-handle" aria-hidden="true">${icons.grip}</span>
-              <div class="check done">${icons.check}</div>
-              <span class="dot dot-medium"></span>
-              <div class="row-body">
-                <div class="row-title done">Outline system design notes</div>
-                <div class="row-sub"><span class="badge badge-planned">Planned</span><span class="chip chip-learning"><span class="swatch"></span>Learning</span></div>
-              </div>
-            </div>
-            <div class="list-row planned">
-              <span class="drag-handle" aria-hidden="true">${icons.grip}</span>
+            <div class="list-row">
               <button class="check" type="button" aria-label="Complete"></button>
-              <span class="dot dot-low"></span>
               <div class="row-body">
-                <div class="row-title">Book physio follow-up</div>
-                <div class="row-sub"><span class="badge badge-planned">Planned</span><span class="chip chip-health"><span class="swatch"></span>Health</span></div>
+                <div class="row-title">Book gym session</div>
+                <div class="row-sub"><span class="chip chip-health"><span class="swatch"></span>Base building</span><span class="badge badge-overdue">Overdue · Dec 22</span></div>
               </div>
-              <div class="row-actions">${playBtn()}</div>
-            </div>
-            <div class="list-row planned">
-              <span class="drag-handle" aria-hidden="true">${icons.grip}</span>
-              <div class="check done">${icons.check}</div>
-              <span class="dot dot-medium"></span>
-              <div class="row-body">
-                <div class="row-title done">Review export JSON shape</div>
-                <div class="row-sub"><span class="badge badge-planned">Planned</span><span class="chip chip-career"><span class="swatch"></span>MeHub phase 1</span></div>
-              </div>
+              <div class="row-actions">${moreBtn()}</div>
             </div>
           </div>
+          <button class="link-add" type="button">${icons.plus} Add a task</button>
+        </section>
+
+        <section class="panel reflect-card">
+          <div>
+            <h2 class="panel-title">Daily reflection</h2>
+            <p>Take a moment to review your day.</p>
+          </div>
+          <a class="btn btn-outline btn-sm" href="review.html">${icons.pencil} Reflect</a>
         </section>
       </div>
 
       <aside class="stack">
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Habits</h2>
-            <a class="link-quiet" href="habits.html">All →</a>
-          </div>
-          <div class="list">
-            <div class="list-row">
-              <div class="check done">${icons.check}</div>
-              <div class="row-body">
-                <div class="row-title done">Deep work block</div>
-                <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Career</span></div>
-              </div>
-            </div>
-            <div class="list-row">
-              <div class="check done">${icons.check}</div>
-              <div class="row-body">
-                <div class="row-title done">Read 20 minutes</div>
-                <div class="row-sub"><span class="chip chip-learning"><span class="swatch"></span>Learning</span></div>
-              </div>
-            </div>
-            <div class="list-row">
-              <div class="check done">${icons.check}</div>
-              <div class="row-body">
-                <div class="row-title done">Stretch</div>
-                <div class="row-sub"><span class="chip chip-health"><span class="swatch"></span>Health</span></div>
-              </div>
-            </div>
-            <div class="list-row">
-              <button class="check" type="button" aria-label="Check Plan tomorrow"></button>
-              <div class="row-body">
-                <div class="row-title">Plan tomorrow</div>
-              </div>
-            </div>
+        <section class="focus-card">
+          <div class="focus-label">Focus session</div>
+          <div class="focus-task">Define MVP requirements</div>
+          <div class="focus-time">25:00</div>
+          <div class="focus-actions">
+            <a class="btn-focus" href="focus.html">Start focus</a>
+            <button class="focus-select" type="button">25 min ${icons.chevDown}</button>
           </div>
         </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Daily habits</h2>
+            <a class="link-quiet" href="habits.html">All →</a>
+          </div>
+          <div class="habit-week" aria-label="This week">
+            <div class="day"><span class="d">T</span><div class="mark on">${icons.check}</div></div>
+            <div class="day"><span class="d">F</span><div class="mark on">${icons.check}</div></div>
+            <div class="day"><span class="d">S</span><div class="mark"></div></div>
+            <div class="day"><span class="d">S</span><div class="mark on">${icons.check}</div></div>
+            <div class="day"><span class="d">M</span><div class="mark on">${icons.check}</div></div>
+            <div class="day"><span class="d">T</span><div class="mark on">${icons.check}</div></div>
+            <div class="day today"><span class="d">W</span><div class="mark on today">${icons.check}</div></div>
+          </div>
+          <div class="habit-row">
+            <div class="habit-icon">${icons.book}</div>
+            <div class="row-body">
+              <div class="row-title">Read 20 minutes</div>
+              <div class="row-sub">3 day streak</div>
+            </div>
+            <div class="check done">${icons.check}</div>
+          </div>
+          <div class="habit-row">
+            <div class="habit-icon health">${icons.heart}</div>
+            <div class="row-body">
+              <div class="row-title">Exercise</div>
+              <div class="row-sub">0 day streak</div>
+            </div>
+            <button class="check" type="button" aria-label="Check Exercise"></button>
+          </div>
+          <div class="habit-row">
+            <div class="habit-icon indie">${icons.phone}</div>
+            <div class="row-body">
+              <div class="row-title">No social media before work</div>
+              <div class="row-sub">5 day streak</div>
+            </div>
+            <div class="check done">${icons.check}</div>
+          </div>
+          <button class="link-add" type="button">${icons.plus} Add a habit</button>
+        </section>
       </aside>
+    </div>
+  `,
+});
+
+pages["goals.html"] = page({
+  title: "Goals",
+  active: "goals",
+  crumb: "Goals / Active",
+  body: `
+    <div class="page-head">
+      <div>
+        <h1>Goals</h1>
+        <p class="lede">Keep your long-term direction connected to the work you do.</p>
+      </div>
+      <div class="page-head-actions">
+        <div class="segmented">
+          <button type="button" class="active">Active</button>
+          <button type="button">History</button>
+        </div>
+        <button class="btn btn-primary" type="button">${icons.plus} New goal</button>
+      </div>
+    </div>
+
+    <div class="goals-grid">
+      <article class="goal-card">
+        <div class="goal-card-top">
+          <span class="chip chip-career"><span class="swatch"></span>Career</span>
+          <button class="btn-icon-sm" type="button" aria-label="Goal menu">${icons.more}</button>
+        </div>
+        <div>
+          <h2>Become a Staff Engineer</h2>
+          <div class="goal-meta">Active · Target Mar 30</div>
+        </div>
+        <div class="project-block">
+          <div class="ptitle">Master System Design</div>
+          <div class="progress-row">
+            <div class="progress"><span style="width:67%"></span></div>
+            <div class="frac">4/6</div>
+          </div>
+          <div class="pct-label">67% of tasks complete</div>
+          <button class="link-add" type="button">${icons.plus} Add task</button>
+        </div>
+        <div class="project-block">
+          <div class="ptitle">Ship promotion packet</div>
+          <div class="progress-row">
+            <div class="progress"><span style="width:0%"></span></div>
+            <div class="frac">0/3</div>
+          </div>
+          <div class="pct-label">0% of tasks complete</div>
+          <button class="link-add" type="button">${icons.plus} Add task</button>
+        </div>
+        <button class="link-add" type="button">${icons.plus} Add project</button>
+      </article>
+
+      <article class="goal-card">
+        <div class="goal-card-top">
+          <span class="chip chip-indie"><span class="swatch"></span>Indie</span>
+          <button class="btn-icon-sm" type="button" aria-label="Goal menu">${icons.more}</button>
+        </div>
+        <div>
+          <h2>Launch my first indie app</h2>
+          <div class="goal-meta">Active · Target Feb 15</div>
+        </div>
+        <div class="project-block">
+          <div class="ptitle">Build Indie MVP</div>
+          <div class="progress-row">
+            <div class="progress"><span style="width:40%"></span></div>
+            <div class="frac">2/5</div>
+          </div>
+          <div class="pct-label">40% of tasks complete</div>
+          <button class="link-add" type="button">${icons.plus} Add task</button>
+        </div>
+        <div class="project-block">
+          <div class="ptitle">Sunday vlog series</div>
+          <div class="progress-row">
+            <div class="progress"><span style="width:25%"></span></div>
+            <div class="frac">1/4</div>
+          </div>
+          <div class="pct-label">25% of tasks complete</div>
+          <button class="link-add" type="button">${icons.plus} Add task</button>
+        </div>
+        <button class="link-add" type="button">${icons.plus} Add project</button>
+      </article>
+
+      <article class="goal-card">
+        <div class="goal-card-top">
+          <span class="chip chip-health"><span class="swatch"></span>Health</span>
+          <button class="btn-icon-sm" type="button" aria-label="Goal menu">${icons.more}</button>
+        </div>
+        <div>
+          <h2>Run a half marathon</h2>
+          <div class="goal-meta">Active · Target Apr 12</div>
+        </div>
+        <div class="project-block">
+          <div class="ptitle">Base building</div>
+          <div class="progress-row">
+            <div class="progress"><span style="width:75%"></span></div>
+            <div class="frac">3/4</div>
+          </div>
+          <div class="pct-label">75% of tasks complete</div>
+          <button class="link-add" type="button">${icons.plus} Add task</button>
+        </div>
+        <div class="project-block">
+          <div class="ptitle">Race prep</div>
+          <div class="progress-row">
+            <div class="progress"><span style="width:0%"></span></div>
+            <div class="frac">0/2</div>
+          </div>
+          <div class="pct-label">0% of tasks complete</div>
+          <button class="link-add" type="button">${icons.plus} Add task</button>
+        </div>
+        <button class="link-add" type="button">${icons.plus} Add project</button>
+      </article>
     </div>
   `,
 });
@@ -331,11 +472,12 @@ pages["today.html"] = page({
 pages["tasks.html"] = page({
   title: "Tasks",
   active: "tasks",
+  crumb: "Tasks / All lists",
   body: `
     <div class="page-head">
       <div>
         <h1>Tasks</h1>
-        <p class="lede">Capture fast. Organize when you’re ready.</p>
+        <p class="lede">Capture, organize and act on everything that needs doing.</p>
       </div>
       <div class="page-head-actions">
         <button class="btn btn-primary" type="button">${icons.plus} New task</button>
@@ -343,171 +485,296 @@ pages["tasks.html"] = page({
     </div>
 
     <div class="filters">
+      <div class="search">
+        ${icons.search}
+        <input type="search" placeholder="Search tasks" aria-label="Search tasks" />
+      </div>
+      <button class="select" type="button">All ${icons.chevDown}</button>
+    </div>
+
+    <div class="filters" style="margin-top:-4px">
       <div class="tabs" role="tablist">
-        <button class="tab active" type="button">Inbox · 4</button>
-        <button class="tab" type="button">Open</button>
+        <button class="tab" type="button">Inbox · 2</button>
+        <button class="tab active" type="button">Open · 7</button>
         <button class="tab" type="button">Scheduled</button>
         <button class="tab" type="button">Completed</button>
         <button class="tab" type="button">Archived</button>
       </div>
     </div>
 
-    <div class="compose">
-      <div class="compose-row">
-        <input class="input" type="text" value="Capture: clarify deployment notes" aria-label="Task title" />
-        <button class="btn btn-accent" type="button">Save</button>
-        <button class="btn btn-ghost" type="button">Cancel</button>
-      </div>
-      <p class="muted" style="margin-top: 8px; font-size: var(--fs-sm)">Project, deadline, and priority stay hidden until you need them.</p>
-    </div>
-
     <section class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">Inbox</h2>
-        <span class="panel-meta">No project yet</span>
-      </div>
       <div class="list">
         <div class="list-row">
           <button class="check" type="button" aria-label="Complete"></button>
-          <span class="dot dot-high"></span>
           <div class="row-body">
-            <div class="row-title">Capture: clarify deployment notes</div>
-            <div class="row-sub"><span class="muted">Just now</span></div>
+            <div class="row-title">Define MVP requirements</div>
+            <div class="row-sub"><span class="chip chip-indie"><span class="swatch"></span>Build Indie MVP</span><span>Today</span><span class="badge badge-high">High</span></div>
           </div>
-          <button class="btn btn-ghost btn-sm" type="button">Assign</button>
+          <div class="row-actions">${playBtn()}${moreBtn()}</div>
         </div>
         <div class="list-row">
-          <button class="check" type="button" aria-label="Complete"></button>
-          <span class="dot dot-medium"></span>
+          <div class="check done">${icons.check}</div>
           <div class="row-body">
-            <div class="row-title">Ask Maya about SQLite backup path</div>
-            <div class="row-sub"><span class="muted">No deadline</span></div>
+            <div class="row-title done">Review weekly learning goals</div>
+            <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Master System Design</span><span>Today</span></div>
           </div>
-          <button class="btn btn-ghost btn-sm" type="button">Assign</button>
-        </div>
-        <div class="list-row">
-          <button class="check" type="button" aria-label="Complete"></button>
-          <span class="dot dot-low"></span>
-          <div class="row-body">
-            <div class="row-title">Buy resistance bands</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" type="button">Assign</button>
+          <div class="row-actions">${moreBtn()}</div>
         </div>
         <div class="list-row">
           <button class="check" type="button" aria-label="Complete"></button>
           <div class="row-body">
-            <div class="row-title">Email landlord about package room</div>
+            <div class="row-title">Book gym session</div>
+            <div class="row-sub"><span class="chip chip-health"><span class="swatch"></span>Base building</span><span class="badge badge-overdue">Overdue</span><span>Dec 22</span></div>
           </div>
-          <button class="btn btn-ghost btn-sm" type="button">Assign</button>
+          <div class="row-actions">${playBtn()}${moreBtn()}</div>
+        </div>
+        <div class="list-row">
+          <button class="check" type="button" aria-label="Complete"></button>
+          <div class="row-body">
+            <div class="row-title">Capture idea for Sunday vlog</div>
+            <div class="row-sub"><span class="muted">Inbox</span></div>
+          </div>
+          <div class="row-actions">${moreBtn()}</div>
+        </div>
+        <div class="list-row">
+          <button class="check" type="button" aria-label="Complete"></button>
+          <div class="row-body">
+            <div class="row-title">Outline promotion narrative</div>
+            <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Ship promotion packet</span><span>Planned</span></div>
+          </div>
+          <div class="row-actions">${playBtn()}${moreBtn()}</div>
+        </div>
+        <div class="list-row">
+          <button class="check" type="button" aria-label="Complete"></button>
+          <div class="row-body">
+            <div class="row-title">Draft system design notes</div>
+            <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Master System Design</span><span>Today</span></div>
+          </div>
+          <div class="row-actions">${playBtn()}${moreBtn()}</div>
+        </div>
+        <div class="list-row">
+          <button class="check" type="button" aria-label="Complete"></button>
+          <div class="row-body">
+            <div class="row-title">Clarify deployment notes</div>
+            <div class="row-sub"><span class="muted">Inbox</span></div>
+          </div>
+          <div class="row-actions">${moreBtn()}</div>
+        </div>
+        <div class="list-row">
+          <button class="check" type="button" aria-label="Complete"></button>
+          <div class="row-body">
+            <div class="row-title">Schedule long run route</div>
+            <div class="row-sub"><span class="chip chip-health"><span class="swatch"></span>Race prep</span><span>Jan 4</span></div>
+          </div>
+          <div class="row-actions">${moreBtn()}</div>
         </div>
       </div>
     </section>
   `,
 });
 
-pages["goals.html"] = page({
-  title: "Goals & projects",
-  active: "goals",
+pages["habits.html"] = page({
+  title: "Habits",
+  active: "habits",
+  crumb: "Habits / Daily",
   body: `
     <div class="page-head">
       <div>
-        <h1>Goals</h1>
-        <p class="lede">Outcomes and the projects that move them.</p>
+        <h1>Habits</h1>
+        <p class="lede">Small actions become a remarkable record of consistency.</p>
       </div>
       <div class="page-head-actions">
-        <button class="btn btn-ghost" type="button">${icons.plus} Area</button>
-        <button class="btn btn-ghost" type="button">${icons.plus} Goal</button>
-        <button class="btn btn-primary" type="button">${icons.plus} Project</button>
+        <button class="btn btn-primary" type="button">${icons.plus} New habit</button>
       </div>
     </div>
 
-    <div class="filters">
-      <div class="tabs">
-        <button class="tab active" type="button">Active</button>
-        <button class="tab" type="button">Paused</button>
-        <button class="tab" type="button">History</button>
+    <div class="habits-grid">
+      <article class="habit-card">
+        <div class="habit-card-top">
+          <div class="habit-icon">${icons.book}</div>
+          <div class="titles">
+            <h2>Read 20 minutes</h2>
+            <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Career</span><span>Daily</span></div>
+          </div>
+          <div class="habit-card-actions">
+            <div class="habit-check done" aria-label="Done today">${icons.check}</div>
+            <button class="btn-icon-sm" type="button" aria-label="Habit menu">${icons.more}</button>
+          </div>
+        </div>
+        <div class="heatmap-label">Last 15 weeks</div>
+        <div class="habit-heat" aria-label="Read 20 minutes heatmap">${habitHeatmap("read")}</div>
+        <div class="habit-stats">
+          <div>
+            <div class="stat-value">3 days</div>
+            <div class="stat-label">Current streak</div>
+          </div>
+          <div>
+            <div class="stat-value">73%</div>
+            <div class="stat-label">30-day completion</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="habit-card">
+        <div class="habit-card-top">
+          <div class="habit-icon health">${icons.heart}</div>
+          <div class="titles">
+            <h2>Exercise</h2>
+            <div class="row-sub"><span class="chip chip-health"><span class="swatch"></span>Health</span><span>Daily</span></div>
+          </div>
+          <div class="habit-card-actions">
+            <button class="habit-check" type="button" aria-label="Check today"></button>
+            <button class="btn-icon-sm" type="button" aria-label="Habit menu">${icons.more}</button>
+          </div>
+        </div>
+        <div class="heatmap-label">Last 15 weeks</div>
+        <div class="habit-heat" aria-label="Exercise heatmap">${habitHeatmap("exercise")}</div>
+        <div class="habit-stats">
+          <div>
+            <div class="stat-value">0 days</div>
+            <div class="stat-label">Current streak</div>
+          </div>
+          <div>
+            <div class="stat-value">63%</div>
+            <div class="stat-label">30-day completion</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="habit-card">
+        <div class="habit-card-top">
+          <div class="habit-icon indie">${icons.phone}</div>
+          <div class="titles">
+            <h2>No social media before work</h2>
+            <div class="row-sub"><span class="chip chip-indie"><span class="swatch"></span>Indie</span><span>Daily</span></div>
+          </div>
+          <div class="habit-card-actions">
+            <div class="habit-check done" aria-label="Done today">${icons.check}</div>
+            <button class="btn-icon-sm" type="button" aria-label="Habit menu">${icons.more}</button>
+          </div>
+        </div>
+        <div class="heatmap-label">Last 15 weeks</div>
+        <div class="habit-heat" aria-label="No social media heatmap">${habitHeatmap("nosocial")}</div>
+        <div class="habit-stats">
+          <div>
+            <div class="stat-value">5 days</div>
+            <div class="stat-label">Current streak</div>
+          </div>
+          <div>
+            <div class="stat-value">53%</div>
+            <div class="stat-label">30-day completion</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  `,
+});
+
+pages["insights.html"] = page({
+  title: "Insights",
+  active: "insights",
+  crumb: "Insights / Last 7 days",
+  body: `
+    <div class="page-head">
+      <div>
+        <h1>Insights</h1>
+        <p class="lede">See how your daily effort compounds.</p>
+      </div>
+      <div class="page-head-actions">
+        <div class="segmented">
+          <button type="button">Today</button>
+          <button type="button" class="active">7 days</button>
+          <button type="button">30 days</button>
+        </div>
       </div>
     </div>
 
-    <div class="split">
-      <section class="panel side-list">
-        <div class="panel-head"><h2 class="panel-title">Goals</h2></div>
-        <div class="group-label"><span class="chip chip-career"><span class="swatch"></span>Career</span></div>
-        <div class="item active">
-          <div class="t">Ship personal OS v1</div>
-          <div class="s">Target Dec 31 · 2 projects</div>
+    <div class="insights-main">
+      <div class="metric-grid">
+        <div class="metric">
+          <div class="metric-icon">${icons.clock}</div>
+          <div class="label">Total focus</div>
+          <div class="value">8h 0m</div>
+          <div class="hint">14 recorded sessions</div>
         </div>
-        <div class="group-label"><span class="chip chip-health"><span class="swatch"></span>Health</span></div>
-        <div class="item">
-          <div class="t">Run a half marathon</div>
-          <div class="s">Target Mar 15 · 1 project</div>
+        <div class="metric">
+          <div class="metric-icon">${icons.target}</div>
+          <div class="label">Average focus</div>
+          <div class="value">34m</div>
+          <div class="hint">Per recorded session</div>
         </div>
-        <div class="group-label"><span class="chip chip-learning"><span class="swatch"></span>Learning</span></div>
-        <div class="item">
-          <div class="t">Read 24 books this year</div>
-          <div class="s">11 finished · 1 project</div>
+        <div class="metric">
+          <div class="metric-icon">${icons.check}</div>
+          <div class="label">Tasks completed</div>
+          <div class="value">9</div>
+          <div class="hint">In selected period</div>
         </div>
-        <div class="group-label">No area</div>
-        <div class="item">
-          <div class="t">Organize home office</div>
-          <div class="s">No projects yet</div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Focus time by day</h2>
+          <span class="panel-meta">Minutes</span>
+        </div>
+        <div class="bars" aria-hidden="true">
+          ${[
+            ["Thu", 65, 54],
+            ["Fri", 85, 71],
+            ["Sat", 40, 33],
+            ["Sun", 55, 46],
+            ["Mon", 90, 75],
+            ["Tue", 70, 58],
+            ["Wed", 75, 63],
+          ]
+            .map(
+              ([d, label, h], i) => `
+            <div class="bar-col">
+              <div class="val">${label}m</div>
+              <div class="bar${i === 6 ? " peak" : ""}" style="height:${h}%"></div>
+              <div class="day">${d}</div>
+            </div>`
+            )
+            .join("")}
         </div>
       </section>
 
-      <div class="stack">
+      <div class="insights-bottom">
         <section class="panel">
-          <div class="detail-head">
-            <div>
-              <h2>Ship personal OS v1</h2>
-              <p class="secondary" style="margin-top:6px;font-size:var(--fs-md)">Active · Dec 31 · <span class="chip chip-career"><span class="swatch"></span>Career</span></p>
+          <div class="panel-head">
+            <h2 class="panel-title">Time by area</h2>
+            <div class="segmented">
+              <button type="button" class="active">Area</button>
+              <button type="button">Project</button>
             </div>
-            <button class="btn btn-ghost btn-sm" type="button">Mark achieved</button>
           </div>
-          <p class="secondary" style="font-size:var(--fs-md);margin-bottom:var(--space-4)">A reliable daily loop for goals, focus, and review.</p>
-
-          <div class="section-label"><span>Projects</span></div>
-          <div class="goal-card">
-            <div class="progress-meta">
-              <div class="title">MeHub phase 1</div>
-              <div class="pct">8 / 12 · 67%</div>
-            </div>
-            <div class="progress"><span style="width:67%"></span></div>
-            <div class="row-sub" style="margin-top:8px"><span class="muted">Due Dec 31</span></div>
+          <div class="area-row">
+            <div class="progress-meta"><span class="chip chip-career"><span class="swatch"></span>Career</span><span class="pct">5h 15m</span></div>
+            <div class="progress area-career"><span style="width:66%"></span></div>
           </div>
-          <div class="goal-card">
-            <div class="progress-meta">
-              <div class="title">Home server deploy</div>
-              <div class="pct">2 / 5 · 40%</div>
-            </div>
-            <div class="progress"><span style="width:40%"></span></div>
-            <div class="row-sub" style="margin-top:8px"><span class="muted">Due Jan 12</span></div>
+          <div class="area-row">
+            <div class="progress-meta"><span class="chip chip-indie"><span class="swatch"></span>Indie</span><span class="pct">2h 45m</span></div>
+            <div class="progress area-indie"><span style="width:34%"></span></div>
           </div>
         </section>
 
         <section class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">MeHub phase 1</h2>
-            <button class="btn btn-ghost btn-sm" type="button">${icons.plus} Task</button>
+            <h2 class="panel-title">Habit consistency</h2>
+            <span class="panel-meta">61%</span>
           </div>
-          <div class="list">
-            <div class="list-row">
-              <div class="check done">${icons.check}</div>
-              <div class="row-body"><div class="row-title done">Ship schema migrations</div></div>
-            </div>
-            <div class="list-row">
-              <div class="check done">${icons.check}</div>
-              <div class="row-body"><div class="row-title done">Review export JSON shape</div></div>
-            </div>
-            <div class="list-row">
-              <button class="check" type="button"></button>
-              <div class="row-body"><div class="row-title">Draft API contracts for Today</div></div>
-              ${playBtn()}
-            </div>
-            <div class="list-row">
-              <button class="check" type="button"></button>
-              <div class="row-body"><div class="row-title">Wire habit log uniqueness</div></div>
-            </div>
+          <div class="consistency-row">
+            <div class="top"><span>Read 20 minutes</span><span>73%</span></div>
+            <div class="progress"><span style="width:73%"></span></div>
           </div>
+          <div class="consistency-row">
+            <div class="top"><span>Exercise</span><span>63%</span></div>
+            <div class="progress"><span style="width:63%"></span></div>
+          </div>
+          <div class="consistency-row">
+            <div class="top"><span>No social media before work</span><span>53%</span></div>
+            <div class="progress"><span style="width:53%"></span></div>
+          </div>
+          <p class="muted" style="font-size:var(--fs-sm);margin:8px 0 0">Individual habits: last 30 completed days.</p>
         </section>
       </div>
     </div>
@@ -516,153 +783,58 @@ pages["goals.html"] = page({
 
 pages["focus.html"] = page({
   title: "Focus",
-  active: "focus",
-  topbarOpts: { showTimer: false },
+  active: "today",
+  crumb: "Focus / Session",
   body: `
     <div class="page-head">
       <div>
         <h1>Focus</h1>
-        <p class="lede">One session at a time.</p>
+        <p class="lede">One session at a time. History stays with the day.</p>
+      </div>
+      <div class="page-head-actions">
+        <a class="btn btn-ghost btn-sm" href="today.html">← Today</a>
       </div>
     </div>
 
-    <div class="two-col">
-      <section class="panel timer-hero">
-        <div class="ring" aria-hidden="true">
-          <svg viewBox="0 0 220 220">
-            <defs>
-              <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#6366f1"/>
-                <stop offset="100%" stop-color="#14b8a6"/>
-              </linearGradient>
-            </defs>
-            <circle class="track" cx="110" cy="110" r="100"/>
-            <circle class="fill" cx="110" cy="110" r="100"/>
-          </svg>
-          <div class="ring-center">
-            <div class="time">18:42</div>
-            <div class="label">of 25:00</div>
-          </div>
-        </div>
-        <div class="timer-task">
-          Draft API contracts for Today
-          <span class="sub">MeHub phase 1 · Career</span>
+    <div class="focus-layout">
+      <section class="focus-card timer-hero">
+        <div class="focus-label">In progress</div>
+        <div class="focus-time">18:42</div>
+        <div class="focus-task">
+          Define MVP requirements
+          <span class="sub">Build Indie MVP · Indie</span>
         </div>
         <div class="timer-controls">
-          <button class="btn btn-accent" type="button">End early</button>
+          <button class="btn-focus" type="button">End early</button>
           <button class="btn btn-ghost" type="button">Discard</button>
         </div>
       </section>
 
-      <div class="stack">
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Today</h2>
-            <span class="panel-meta">1h 10m</span>
-          </div>
-          <div class="list">
-            <div class="list-row">
-              <div class="row-body">
-                <div class="row-title">Ship schema migrations</div>
-                <div class="row-sub">Completed · 25m · 09:14</div>
-              </div>
-            </div>
-            <div class="list-row">
-              <div class="row-body">
-                <div class="row-title">Outline system design notes</div>
-                <div class="row-sub">Ended early · 45m · 11:02</div>
-              </div>
-            </div>
-            <div class="list-row">
-              <div class="row-body">
-                <div class="row-title">Draft API contracts for Today</div>
-                <div class="row-sub" style="color:var(--teal)">In progress · started 16:12</div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
-  `,
-});
-
-pages["habits.html"] = page({
-  title: "Habits",
-  active: "habits",
-  body: `
-    <div class="page-head">
-      <div>
-        <h1>Habits</h1>
-        <p class="lede">Daily check-ins and consistency over time.</p>
-      </div>
-      <div class="page-head-actions">
-        <button class="btn btn-primary" type="button">${icons.plus} Habit</button>
-      </div>
-    </div>
-
-    <div class="habit-detail-grid">
-      <div class="stack">
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Today · Dec 17</h2>
-            <span class="panel-meta">3 / 4</span>
-          </div>
-          <div class="list">
-            <div class="list-row">
-              <div class="check done">${icons.check}</div>
-              <div class="row-body">
-                <div class="row-title done">Deep work block</div>
-                <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Career</span><span>12-day streak · 86%</span></div>
-              </div>
-            </div>
-            <div class="list-row">
-              <div class="check done">${icons.check}</div>
-              <div class="row-body">
-                <div class="row-title done">Read 20 minutes</div>
-                <div class="row-sub"><span class="chip chip-learning"><span class="swatch"></span>Learning</span><span>7-day streak · 79%</span></div>
-              </div>
-            </div>
-            <div class="list-row">
-              <div class="check done">${icons.check}</div>
-              <div class="row-body">
-                <div class="row-title done">Stretch</div>
-                <div class="row-sub"><span class="chip chip-health"><span class="swatch"></span>Health</span><span>4-day streak · 71%</span></div>
-              </div>
-            </div>
-            <div class="list-row">
-              <button class="check" type="button"></button>
-              <div class="row-body">
-                <div class="row-title">Plan tomorrow</div>
-                <div class="row-sub"><span class="muted">3-day streak · 64%</span></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Deep work block</h2>
-            <span class="panel-meta">This week</span>
-          </div>
-          <div class="mini-week" aria-label="Past week check-ins">
-            <div class="mini-day"><span class="d">Th</span><div class="mark on"></div></div>
-            <div class="mini-day"><span class="d">Fr</span><div class="mark on"></div></div>
-            <div class="mini-day"><span class="d">Sa</span><div class="mark miss"></div></div>
-            <div class="mini-day"><span class="d">Su</span><div class="mark on"></div></div>
-            <div class="mini-day"><span class="d">Mo</span><div class="mark on"></div></div>
-            <div class="mini-day"><span class="d">Tu</span><div class="mark on"></div></div>
-            <div class="mini-day today"><span class="d">We</span><div class="mark on"></div></div>
-          </div>
-          <p class="muted" style="margin-top:var(--space-3);font-size:var(--fs-sm)">Past days can be checked or cleared.</p>
-        </section>
-      </div>
-
       <section class="panel">
         <div class="panel-head">
-          <h2 class="panel-title">December</h2>
-          <span class="panel-meta">All habits</span>
+          <h2 class="panel-title">Today’s sessions</h2>
+          <span class="panel-meta">1h 10m</span>
         </div>
-        ${calendarHeatmap()}
+        <div class="list">
+          <div class="list-row">
+            <div class="row-body">
+              <div class="row-title">Review weekly learning goals</div>
+              <div class="row-sub">Completed · 25m · 09:14</div>
+            </div>
+          </div>
+          <div class="list-row">
+            <div class="row-body">
+              <div class="row-title">Draft system design notes</div>
+              <div class="row-sub">Ended early · 45m · 11:02</div>
+            </div>
+          </div>
+          <div class="list-row">
+            <div class="row-body">
+              <div class="row-title">Define MVP requirements</div>
+              <div class="row-sub" style="color:var(--green-mid)">In progress · started 16:12</div>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   `,
@@ -670,7 +842,8 @@ pages["habits.html"] = page({
 
 pages["review.html"] = page({
   title: "Daily review",
-  active: "review",
+  active: "today",
+  crumb: "Review / Wed, Dec 24",
   body: `
     <div class="page-head">
       <div>
@@ -680,18 +853,29 @@ pages["review.html"] = page({
       <div class="page-head-actions">
         <div class="date-nav">
           <button class="btn btn-icon-sm" type="button" aria-label="Previous day">${icons.chevL}</button>
-          <span class="date-label">Wed, Dec 17</span>
+          <span class="date-label">Wed, Dec 24</span>
           <button class="btn btn-icon-sm" type="button" aria-label="Next day">${icons.chevR}</button>
         </div>
+        <a class="btn btn-ghost btn-sm" href="today.html">← Today</a>
       </div>
     </div>
 
-    <div class="summary-line">
-      <span><strong>3 / 5</strong> plan done</span>
-      <span class="sep" aria-hidden="true"></span>
-      <span><strong>1h 10m</strong> focused</span>
-      <span class="sep" aria-hidden="true"></span>
-      <span><strong>3 / 4</strong> habits</span>
+    <div class="summary-cards">
+      <div class="summary-card">
+        <div class="label">Plan</div>
+        <div class="value">2 / 5</div>
+        <div class="hint">Tasks done today</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Focus</div>
+        <div class="value">1h 10m</div>
+        <div class="hint">2 sessions</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Habits</div>
+        <div class="value">2 / 3</div>
+        <div class="hint">Checked in</div>
+      </div>
     </div>
 
     <div class="two-col">
@@ -709,179 +893,46 @@ pages["review.html"] = page({
         </div>
         <div class="field">
           <label for="well">What went well</label>
-          <textarea class="textarea" id="well">Cleared the migration blockers before lunch. Deep work block held.</textarea>
+          <textarea class="textarea" id="well">Protected a morning reading block and locked MVP scope for the indie build.</textarea>
         </div>
         <div class="field">
           <label for="improve">Improve tomorrow</label>
-          <textarea class="textarea" id="improve">Protect a second focus block after standup. Finish Plan tomorrow earlier.</textarea>
+          <textarea class="textarea" id="improve">Get the gym session on the calendar before lunch. Keep social media closed until deep work starts.</textarea>
         </div>
-        <button class="btn btn-accent" type="button">Save</button>
+        <button class="btn btn-primary" type="button">Save</button>
       </section>
 
       <section class="panel">
         <div class="panel-head"><h2 class="panel-title">Activity</h2></div>
         <div class="section-label"><span>Completed</span></div>
         <div class="list">
-          <div class="list-row"><div class="row-body"><div class="row-title">Ship schema migrations</div><div class="row-sub">09:40</div></div></div>
-          <div class="list-row"><div class="row-body"><div class="row-title">Outline system design notes</div><div class="row-sub">11:25</div></div></div>
-          <div class="list-row"><div class="row-body"><div class="row-title">Review export JSON shape</div><div class="row-sub">14:10</div></div></div>
+          <div class="list-row"><div class="row-body"><div class="row-title">Review weekly learning goals</div><div class="row-sub">09:40</div></div></div>
+          <div class="list-row"><div class="row-body"><div class="row-title">Capture idea for Sunday vlog</div><div class="row-sub">14:10</div></div></div>
         </div>
         <div class="section-label" style="margin-top:var(--space-3)"><span>Still open</span></div>
         <div class="list">
-          <div class="list-row"><div class="row-body"><div class="row-title">Draft API contracts for Today</div></div></div>
-          <div class="list-row"><div class="row-body"><div class="row-title">Book physio follow-up</div></div></div>
+          <div class="list-row"><div class="row-body"><div class="row-title">Define MVP requirements</div></div></div>
+          <div class="list-row"><div class="row-body"><div class="row-title">Outline promotion narrative</div></div></div>
+          <div class="list-row"><div class="row-body"><div class="row-title">Draft system design notes</div></div></div>
+          <div class="list-row"><div class="row-body"><div class="row-title">Book gym session</div><div class="row-sub"><span class="badge badge-overdue">Overdue</span></div></div></div>
         </div>
       </section>
     </div>
-  `,
-});
-
-pages["insights.html"] = page({
-  title: "Insights",
-  active: "insights",
-  body: `
-    <div class="page-head">
-      <div>
-        <h1>Insights</h1>
-        <p class="lede">How the last week went.</p>
-      </div>
-      <div class="page-head-actions">
-        <div class="tabs">
-          <button class="tab" type="button">Today</button>
-          <button class="tab active" type="button">Last 7 days</button>
-          <button class="tab" type="button">Last 30 days</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="metric-grid" style="margin-bottom:var(--space-4)">
-      <div class="metric">
-        <div class="label">Focus time</div>
-        <div class="value">8h 40m</div>
-        <div class="hint">19 sessions · avg 27m</div>
-      </div>
-      <div class="metric">
-        <div class="label">Longest session</div>
-        <div class="value">45m</div>
-        <div class="hint">Tue · system design notes</div>
-      </div>
-      <div class="metric">
-        <div class="label">Tasks completed</div>
-        <div class="value">24</div>
-        <div class="hint">Plan rate 71%</div>
-        <div class="spark" aria-hidden="true" title="Completion trend">
-          <span style="height:35%"></span><span style="height:55%"></span><span style="height:40%"></span><span style="height:30%"></span><span style="height:70%"></span><span style="height:65%"></span><span class="on" style="height:80%"></span>
-        </div>
-      </div>
-      <div class="metric">
-        <div class="label">Habit consistency</div>
-        <div class="value">78%</div>
-        <div class="hint">Across 4 habits</div>
-      </div>
-    </div>
-
-    <div class="insights-grid" style="margin-bottom:var(--space-4)">
-      <section class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Focus by day</h2>
-          <span class="panel-meta">Hours</span>
-        </div>
-        <div class="bars" aria-hidden="true">
-          ${[
-            ["Th", 40, "1.0"],
-            ["Fr", 55, "1.4"],
-            ["Sa", 25, "0.6"],
-            ["Su", 15, "0.4"],
-            ["Mo", 70, "1.8"],
-            ["Tu", 60, "1.5"],
-            ["We", 85, "2.1"],
-          ]
-            .map(
-              ([d, h, label], i) => `
-            <div class="bar-col">
-              <div class="val">${label}</div>
-              <div class="bar${i === 6 ? " peak" : ""}" style="height:${h}%"></div>
-              <div class="day">${d}</div>
-            </div>`
-            )
-            .join("")}
-        </div>
-        <div class="chart-scale"><span>0h</span><span>1h</span><span>2h+</span></div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Time by</h2>
-          <div class="tabs">
-            <button class="tab active" type="button">Area</button>
-            <button class="tab" type="button">Project</button>
-          </div>
-        </div>
-        <div class="goal-card">
-          <div class="progress-meta"><div class="title"><span class="chip chip-career"><span class="swatch"></span>Career</span></div><div class="pct">5h 20m</div></div>
-          <div class="progress"><span style="width:62%"></span></div>
-        </div>
-        <div class="goal-card">
-          <div class="progress-meta"><div class="title"><span class="chip chip-learning"><span class="swatch"></span>Learning</span></div><div class="pct">2h 10m</div></div>
-          <div class="progress"><span style="width:25%"></span></div>
-        </div>
-        <div class="goal-card">
-          <div class="progress-meta"><div class="title"><span class="chip chip-health"><span class="swatch"></span>Health</span></div><div class="pct">40m</div></div>
-          <div class="progress"><span style="width:8%"></span></div>
-        </div>
-        <div class="goal-card">
-          <div class="progress-meta"><div class="title muted">Unassigned</div><div class="pct">30m</div></div>
-          <div class="progress"><span style="width:5%;background:var(--border-strong)"></span></div>
-        </div>
-      </section>
-    </div>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">Habits</h2>
-        <span class="panel-meta">Consistency & streaks</span>
-      </div>
-      <div class="list">
-        <div class="list-row">
-          <div class="row-body">
-            <div class="row-title">Deep work block</div>
-            <div class="row-sub"><span class="chip chip-career"><span class="swatch"></span>Career</span></div>
-          </div>
-          <span class="panel-meta">86% · 12-day streak</span>
-        </div>
-        <div class="list-row">
-          <div class="row-body">
-            <div class="row-title">Read 20 minutes</div>
-            <div class="row-sub"><span class="chip chip-learning"><span class="swatch"></span>Learning</span></div>
-          </div>
-          <span class="panel-meta">79% · 7-day streak</span>
-        </div>
-        <div class="list-row">
-          <div class="row-body">
-            <div class="row-title">Stretch</div>
-            <div class="row-sub"><span class="chip chip-health"><span class="swatch"></span>Health</span></div>
-          </div>
-          <span class="panel-meta">71% · 4-day streak</span>
-        </div>
-        <div class="list-row">
-          <div class="row-body">
-            <div class="row-title">Plan tomorrow</div>
-          </div>
-          <span class="panel-meta">64% · 3-day streak</span>
-        </div>
-      </div>
-    </section>
   `,
 });
 
 pages["settings.html"] = page({
   title: "Settings",
-  active: "settings",
+  active: "today",
+  crumb: "Settings",
   body: `
     <div class="page-head">
       <div>
         <h1>Settings</h1>
-        <p class="lede">Server connection and data export.</p>
+        <p class="lede">Server connection, notifications, and data export.</p>
+      </div>
+      <div class="page-head-actions">
+        <a class="btn btn-ghost btn-sm" href="today.html">← Today</a>
       </div>
     </div>
     <div class="two-col">
@@ -893,21 +944,21 @@ pages["settings.html"] = page({
               <div class="row-title">mehub.local:8787</div>
               <div class="row-sub mono">Reachable on this network</div>
             </div>
-            <span class="chip" style="color:var(--teal);border-color:rgba(20,184,166,.35)">Connected</span>
+            <span class="status-chip">Connected</span>
           </div>
           <div class="list-row">
             <div class="row-body">
               <div class="row-title">Focus notifications</div>
               <div class="row-sub">Alert when a session ends</div>
             </div>
-            <button class="btn btn-ghost btn-sm" type="button">Enable</button>
+            <button class="btn btn-outline btn-sm" type="button">Enable</button>
           </div>
         </div>
       </section>
       <section class="panel">
         <div class="panel-head"><h2 class="panel-title">Export</h2></div>
         <p class="secondary" style="font-size:var(--fs-md);margin-bottom:var(--space-4)">Download a JSON file of all your data.</p>
-        <button class="btn btn-accent" type="button">Export data</button>
+        <button class="btn btn-primary" type="button">Export data</button>
       </section>
     </div>
   `,
@@ -918,109 +969,113 @@ pages["today-phone.html"] = page({
   active: "today",
   phone: true,
   bottom: "today",
-  topbarOpts: { greeting: "Today", sub: "Dec 17" },
   body: `
-    <div class="page-head">
+    <div class="page-head" style="margin-bottom:10px">
       <div>
         <h1>Today</h1>
-        <p class="lede">3 / 5 plan · 1h 10m · 3 / 4 habits</p>
+        <p class="lede">2/5 · 1h 10m · 2/3</p>
       </div>
       <div class="page-head-actions">
         <div class="date-nav">
           <button class="btn btn-icon-sm" type="button" aria-label="Previous day">${icons.chevL}</button>
-          <span class="date-label">Dec 17</span>
+          <span class="date-label">Dec 24</span>
           <button class="btn btn-icon-sm" type="button" aria-label="Next day">${icons.chevR}</button>
         </div>
       </div>
     </div>
 
-    <section class="overdue-banner" style="margin-bottom:var(--space-3)">
-      <div class="banner-head"><span>Overdue</span><span>1</span></div>
-      <div class="list-row">
-        <button class="check" type="button"></button>
-        <span class="dot dot-high"></span>
-        <div class="row-body">
-          <div class="row-title">Rewrite auth error paths</div>
-          <div class="row-sub"><span class="badge badge-overdue">Dec 15</span></div>
+    <div class="stack" style="gap:10px">
+      <section class="focus-card" style="min-height:148px;padding:16px">
+        <div class="focus-label">Focus session</div>
+        <div class="focus-task">Define MVP requirements</div>
+        <div class="focus-time" style="font-size:2rem;margin-top:12px">25:00</div>
+        <div class="focus-actions" style="padding-top:12px">
+          <a class="btn-focus" href="focus-phone.html">Start focus</a>
+          <button class="focus-select" type="button">25 min</button>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="panel" style="margin-bottom:var(--space-3)">
-      <div class="panel-head"><h2 class="panel-title">Plan</h2></div>
-      <div class="list">
-        <div class="list-row">
-          <div class="check done">${icons.check}</div>
-          <span class="dot dot-high"></span>
-          <div class="row-body">
-            <div class="row-title done">Ship schema migrations</div>
-            <div class="row-sub"><span class="badge badge-due">Due</span><span class="badge badge-planned">Planned</span></div>
+      <section class="panel" style="padding:14px">
+        <div class="panel-head" style="margin-bottom:8px">
+          <h2 class="panel-title">Tasks <span class="count-pill">5</span></h2>
+        </div>
+        <div class="list">
+          <div class="list-row" style="padding:8px 2px">
+            <button class="check" type="button"></button>
+            <div class="row-body">
+              <div class="row-title">Define MVP requirements</div>
+              <div class="row-sub"><span class="badge badge-high">High</span></div>
+            </div>
+          </div>
+          <div class="list-row" style="padding:8px 2px">
+            <div class="check done">${icons.check}</div>
+            <div class="row-body">
+              <div class="row-title done">Review weekly learning goals</div>
+            </div>
+          </div>
+          <div class="list-row" style="padding:8px 2px">
+            <button class="check" type="button"></button>
+            <div class="row-body">
+              <div class="row-title">Draft system design notes</div>
+            </div>
           </div>
         </div>
-        <div class="list-row">
-          <button class="check" type="button"></button>
-          <span class="dot dot-medium"></span>
-          <div class="row-body">
-            <div class="row-title">Draft API contracts for Today</div>
-            <div class="row-sub"><span class="badge badge-due">Due</span></div>
-          </div>
-          ${playBtn()}
-        </div>
-        <div class="list-row planned">
-          <span class="drag-handle">${icons.grip}</span>
-          <button class="check" type="button"></button>
-          <span class="dot dot-low"></span>
-          <div class="row-body">
-            <div class="row-title">Book physio follow-up</div>
-            <div class="row-sub"><span class="badge badge-planned">Planned</span></div>
+        <div class="section-label"><span>Overdue</span></div>
+        <div class="list">
+          <div class="list-row" style="padding:8px 2px">
+            <button class="check" type="button"></button>
+            <div class="row-body">
+              <div class="row-title">Book gym session</div>
+              <div class="row-sub"><span class="badge badge-overdue">Overdue</span></div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="panel">
-      <div class="panel-head"><h2 class="panel-title">Habits</h2><span class="panel-meta">3/4</span></div>
-      <div class="list">
-        <div class="list-row"><div class="check done">${icons.check}</div><div class="row-body"><div class="row-title done">Deep work block</div></div></div>
-        <div class="list-row"><div class="check done">${icons.check}</div><div class="row-body"><div class="row-title done">Read 20 minutes</div></div></div>
-        <div class="list-row"><div class="check done">${icons.check}</div><div class="row-body"><div class="row-title done">Stretch</div></div></div>
-        <div class="list-row"><button class="check" type="button"></button><div class="row-body"><div class="row-title">Plan tomorrow</div></div></div>
-      </div>
-    </section>
+      <section class="panel" style="padding:14px">
+        <div class="panel-head" style="margin-bottom:6px"><h2 class="panel-title">Habits</h2><span class="panel-meta">2/3</span></div>
+        <div class="list">
+          <div class="list-row" style="padding:8px 2px"><div class="check done">${icons.check}</div><div class="row-body"><div class="row-title done">Read 20 minutes</div></div></div>
+          <div class="list-row" style="padding:8px 2px"><button class="check" type="button"></button><div class="row-body"><div class="row-title">Exercise</div></div></div>
+          <div class="list-row" style="padding:8px 2px"><div class="check done">${icons.check}</div><div class="row-body"><div class="row-title done">No social before work</div></div></div>
+        </div>
+      </section>
+    </div>
   `,
 });
 
 pages["focus-phone.html"] = page({
   title: "Focus (phone)",
-  active: "focus",
+  active: "today",
   phone: true,
-  bottom: "more",
-  topbarOpts: { greeting: "Focus", sub: "In progress", showTimer: false },
+  bottom: "today",
   body: `
-    <section class="panel timer-hero" style="padding: var(--space-6) var(--space-3)">
-      <div class="ring" style="width:180px;height:180px" aria-hidden="true">
-        <svg viewBox="0 0 220 220">
-          <defs>
-            <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#6366f1"/>
-              <stop offset="100%" stop-color="#14b8a6"/>
-            </linearGradient>
-          </defs>
-          <circle class="track" cx="110" cy="110" r="100"/>
-          <circle class="fill" cx="110" cy="110" r="100"/>
-        </svg>
-        <div class="ring-center">
-          <div class="time" style="font-size:2.25rem">18:42</div>
-          <div class="label">of 25:00</div>
-        </div>
+    <div class="page-head">
+      <div>
+        <h1>Focus</h1>
+        <p class="lede">In progress</p>
       </div>
-      <div class="timer-task">
-        Draft API contracts for Today
-        <span class="sub">MeHub phase 1 · Career</span>
+      <div class="page-head-actions">
+        <a class="btn btn-ghost btn-sm" href="today-phone.html">← Today</a>
+      </div>
+    </div>
+    <section class="focus-card timer-hero" style="min-height:320px">
+      <div class="focus-label">Build Indie MVP</div>
+      <div class="focus-time" style="font-size:3rem">18:42</div>
+      <div class="focus-task">
+        Define MVP requirements
+        <span class="sub">of 25:00</span>
       </div>
       <div class="timer-controls">
-        <button class="btn btn-accent" type="button">End early</button>
+        <button class="btn-focus" type="button">End early</button>
         <button class="btn btn-ghost" type="button">Discard</button>
+      </div>
+    </section>
+    <section class="panel" style="margin-top:14px">
+      <div class="panel-head"><h2 class="panel-title">Today</h2><span class="panel-meta">1h 10m</span></div>
+      <div class="list">
+        <div class="list-row"><div class="row-body"><div class="row-title">Review weekly learning goals</div><div class="row-sub">25m</div></div></div>
+        <div class="list-row"><div class="row-body"><div class="row-title">Draft system design notes</div><div class="row-sub">45m</div></div></div>
       </div>
     </section>
   `,
@@ -1035,27 +1090,27 @@ pages["index.html"] = `<!DOCTYPE html>
   <link rel="stylesheet" href="assets/app.css" />
   <style>
     .index { max-width: 720px; margin: 0 auto; padding: 48px 24px; }
-    .index h1 { font-size: 1.75rem; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .index h1 { font-size: 1.75rem; letter-spacing: -0.03em; margin-bottom: 8px; color: var(--green); }
     .index p { color: var(--text-secondary); margin-bottom: 24px; }
-    .index ul { display: grid; gap: 8px; }
-    .index a { display: flex; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font-weight: 500; }
-    .index a:hover { border-color: var(--teal); }
-    .index a span { color: var(--text-muted); font-weight: 400; font-size: 13px; }
+    .index ul { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+    .index a { display: flex; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font-weight: 600; }
+    .index a:hover { border-color: var(--green-mid); background: var(--green-softer); }
+    .index a span { color: var(--text-muted); font-weight: 500; font-size: 13px; }
   </style>
 </head>
 <body>
   <div class="index">
     <h1>MeHub · phase 1 mockups</h1>
-    <p>Dark Pro product screens. Sample day: Wed Dec 17. Screenshots in <code>screenshots/</code>.</p>
+    <p>Soft Sage product screens. Sample day: Wed Dec 24. Screenshots in <code>screenshots/</code>.</p>
     <ul>
       <li><a href="today.html">Today <span>desktop</span></a></li>
-      <li><a href="tasks.html">Tasks <span>desktop</span></a></li>
       <li><a href="goals.html">Goals <span>desktop</span></a></li>
-      <li><a href="focus.html">Focus <span>desktop</span></a></li>
+      <li><a href="tasks.html">Tasks <span>desktop</span></a></li>
       <li><a href="habits.html">Habits <span>desktop</span></a></li>
-      <li><a href="review.html">Review <span>desktop</span></a></li>
       <li><a href="insights.html">Insights <span>desktop</span></a></li>
-      <li><a href="settings.html">Settings <span>desktop</span></a></li>
+      <li><a href="focus.html">Focus <span>desktop · secondary</span></a></li>
+      <li><a href="review.html">Review <span>desktop · secondary</span></a></li>
+      <li><a href="settings.html">Settings <span>desktop · secondary</span></a></li>
       <li><a href="today-phone.html">Today <span>phone</span></a></li>
       <li><a href="focus-phone.html">Focus <span>phone</span></a></li>
     </ul>
