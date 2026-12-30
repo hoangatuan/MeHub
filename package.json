@@ -1,0 +1,22 @@
+{
+  "name": "mehub",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MeHub phase 1 — personal execution hub (self-hosted Node + SQLite)",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @mehub/core && npm run build -w @mehub/db && npm run build -w @mehub/web && npm run build -w @mehub/server",
+    "start": "npm run start -w @mehub/server",
+    "dev": "npm run dev -w @mehub/server",
+    "seed": "npm run seed -w @mehub/server",
+    "test": "npm run test -w @mehub/core && npm run test -w @mehub/db && npm run test -w @mehub/server",
+    "test:e2e": "npm run test:e2e -w @mehub/server",
+    "typecheck": "npm run typecheck -w @mehub/core && npm run typecheck -w @mehub/db && npm run typecheck -w @mehub/server && npm run typecheck -w @mehub/web"
+  }
+}

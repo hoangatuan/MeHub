@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Example launchd agent for macOS login.
+  1. Adjust ProgramArguments paths to your Node binary and MeHub checkout.
+  2. Copy to ~/Library/LaunchAgents/com.mehub.server.plist
+  3. launchctl load ~/Library/LaunchAgents/com.mehub.server.plist
+-->
+<plist version="1.0">
+  <dict>
+    <key>Label</key>
+    <string>com.mehub.server</string>
+    <key>ProgramArguments</key>
+    <array>
+      <string>/usr/local/bin/node</string>
+      <string>/Users/YOU/src/MeHub/apps/server/dist/main.js</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/YOU/src/MeHub</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>EnvironmentVariables</key>
+    <dict>
+      <key>MEHUB_HOST</key>
+      <string>0.0.0.0</string>
+      <key>MEHUB_PORT</key>
+      <string>8787</string>
+      <key>MEHUB_DATA_DIR</key>
+      <string>/Users/YOU/.mehub</string>
+      <!-- Optional: <key>MEHUB_ACCESS_TOKEN</key><string>replace-me</string> -->
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/Users/YOU/.mehub/mehub.stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/YOU/.mehub/mehub.stderr.log</string>
+  </dict>
+</plist>
