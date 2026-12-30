@@ -178,11 +178,35 @@ AGENTS.md
 
 Exact monorepo tooling is chosen at implementation time. Keep the core importable by server and future MCP without pulling in React.
 
-## Open questions
+## Phase 1 implementation choices
 
-- Exact HTTP framework and React meta-framework (Vite SPA vs full-stack).
-- SSE vs WebSocket for change notifications.
-- Whether phase 1 ships a minimal access token by default or localhost-only first.
-- SQLite backup tooling (litestream vs cron file copy).
-- How aggressively to normalize activity_log payloads vs storing opaque JSON.
-- Time-zone source of truth when multiple browsers disagree (prefer explicit client-provided zone on each command).
+Resolved for phase 1 (update this section if they change):
+
+| Concern | Choice |
+| --- | --- |
+| Monorepo | npm workspaces: `packages/core`, `packages/db`, `apps/server`, `apps/web` |
+| UI | Vite + React SPA; server serves `apps/web` build in production |
+| HTTP | Hono on Node; REST JSON; SSE at `GET /api/events` for change notifications |
+| Validation | Zod at the HTTP boundary; domain accepts already-parsed types |
+| SQLite | `better-sqlite3`; one writer connection; migrations in `packages/db` |
+| Data directory | `MEHUB_DATA_DIR` (default `~/.mehub`); DB file `mehub.sqlite` |
+| Bind / port | `MEHUB_HOST` default `0.0.0.0`, `MEHUB_PORT` default `8787` |
+| Access token | Optional `MEHUB_ACCESS_TOKEN`; when set, require `Authorization: Bearer …` (or matching query for SSE) |
+| Activity log payloads | Opaque JSON summaries per command (not a second read model) |
+| Time zone | Client sends IANA zone + local date on mutating commands; server stores what it receives |
+| Backup | Document cron / launchd file copy of the SQLite file (WAL checkpoint); no litestream in phase 1 |
+| Seed | `npm run seed` optional demo data; default start uses an empty DB |
+
+### Command and query surface
+
+Domain core exports an `App` (or equivalent) built from repository interfaces. HTTP maps 1:1 onto named commands and queries. Mutating commands append `activity_log` in the same SQLite transaction and emit a change event for SSE clients.
+
+### Focus session state
+
+Status is a closed set: `active` → `completed` | `endedEarly` | `discarded`. At most one `active` row. Remaining time is always `expectedEndAt - now` from persisted timestamps. Expiry reconciliation runs on read of the active session and before starting a new one.
+
+## Deferred questions
+
+- Postgres adapter and hosted deploy shape.
+- How far to normalize activity_log payloads for agent tooling.
+- MCP credential model (see Future MCP).
