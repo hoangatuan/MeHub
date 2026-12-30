@@ -20,6 +20,7 @@ export function HabitsPage({ reloadKey }: { reloadKey: number }) {
   const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState("");
   const [areaId, setAreaId] = useState("");
+  const [editing, setEditing] = useState<HabitView["habit"] | null>(null);
 
   const load = async () => {
     const [h, a] = await Promise.all([
@@ -122,14 +123,7 @@ export function HabitsPage({ reloadKey }: { reloadKey: number }) {
                   {h.completedToday ? icons.check : null}
                 </button>
                 <Menu label="Habit menu">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = window.prompt("Rename habit", h.habit.title);
-                      if (!next) return;
-                      void api(`/api/habits/${h.habit.id}`, { method: "PATCH", body: JSON.stringify({ title: next }) }).then(load);
-                    }}
-                  >
+                  <button type="button" onClick={() => setEditing(h.habit)}>
                     Edit
                   </button>
                   {h.habit.archivedAt ? (
@@ -177,6 +171,17 @@ export function HabitsPage({ reloadKey }: { reloadKey: number }) {
           </article>
         ))}
       </div>
+      {editing && (
+        <HabitEditor
+          habit={editing}
+          areas={areas.filter((a) => !a.archivedAt)}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            void load();
+          }}
+        />
+      )}
       {habits.some((h) => h.habit.archivedAt) && (
         <section className="panel" style={{ marginTop: 16 }}>
           <div className="panel-head">
@@ -201,5 +206,59 @@ export function HabitsPage({ reloadKey }: { reloadKey: number }) {
         </section>
       )}
     </>
+  );
+}
+
+function HabitEditor(props: {
+  habit: HabitView["habit"];
+  areas: Array<{ id: string; name: string }>;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [title, setTitle] = useState(props.habit.title);
+  const [areaId, setAreaId] = useState(props.habit.areaId ?? "");
+  return (
+    <div className="modal-backdrop" onClick={props.onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2 className="panel-title">Edit habit</h2>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={props.onClose}>
+            Close
+          </button>
+        </div>
+        <div className="field">
+          <label>Title</label>
+          <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </div>
+        <div className="field">
+          <label>Area</label>
+          <select className="input" value={areaId} onChange={(e) => setAreaId(e.target.value)}>
+            <option value="">No area</option>
+            {props.areas.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="modal-actions">
+          <button type="button" className="btn btn-ghost" onClick={props.onClose}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() =>
+              void api(`/api/habits/${props.habit.id}`, {
+                method: "PATCH",
+                body: JSON.stringify({ title, areaId: areaId || null }),
+              }).then(props.onSaved)
+            }
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

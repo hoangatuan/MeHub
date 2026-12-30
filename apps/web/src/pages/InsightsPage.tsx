@@ -10,6 +10,7 @@ type Insights = {
     sessionCount: number;
     averageSeconds: number | null;
     longestSeconds: number | null;
+    longest: { seconds: number; localDate: string; taskTitle: string | null } | null;
     byDay: Array<{ date: string; seconds: number }>;
     byArea: Array<{ id: string; name: string; color: string | null; seconds: number }>;
     byProject: Array<{ id: string; name: string; seconds: number }>;
@@ -79,7 +80,11 @@ export function InsightsPage({ reloadKey }: { reloadKey: number }) {
             <div className="metric-icon">{icons.clock}</div>
             <div className="label">Longest session</div>
             <div className="value">{formatDuration(data.focus.longestSeconds)}</div>
-            <div className="hint">Peak recorded session</div>
+            <div className="hint">
+              {data.focus.longest
+                ? `${weekdayShort(data.focus.longest.localDate)} · ${data.focus.longest.taskTitle ?? "Unassigned"}`
+                : "No sessions yet"}
+            </div>
           </div>
           <div className="metric">
             <div className="metric-icon">{icons.check}</div>

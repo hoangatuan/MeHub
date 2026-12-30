@@ -30,6 +30,9 @@ export function GoalsPage({ reloadKey }: { reloadKey: number }) {
   const [areaId, setAreaId] = useState("");
   const [targetDate, setTargetDate] = useState("");
   const [editingGoal, setEditingGoal] = useState<GoalView["goal"] | null>(null);
+  const [editingProject, setEditingProject] = useState<GoalView["projects"][number]["project"] | null>(null);
+  const [taskDraft, setTaskDraft] = useState<{ projectId: string; title: string } | null>(null);
+  const [projectDraft, setProjectDraft] = useState<{ goalId: string; title: string } | null>(null);
 
   const load = async () => {
     const [g, a] = await Promise.all([
@@ -126,50 +129,20 @@ export function GoalsPage({ reloadKey }: { reloadKey: number }) {
                     Edit goal
                   </button>
                   {projects.map(({ project }) => (
-                    <button
-                      key={project.id}
-                      type="button"
-                      onClick={() => {
-                        const t = window.prompt(`Rename ${project.title}`, project.title);
-                        if (!t) return;
-                        void api(`/api/projects/${project.id}`, { method: "PATCH", body: JSON.stringify({ title: t }) }).then(
-                          load,
-                        );
-                      }}
-                    >
+                    <button key={project.id} type="button" onClick={() => setEditingProject(project)}>
                       Edit {project.title}
                     </button>
                   ))}
-                  {projects.map(({ project }) => (
+                  {tab === "history" && (
                     <button
-                      key={`${project.id}-due`}
-                      type="button"
-                      onClick={() => {
-                        const due = window.prompt(`Due date for ${project.title} (YYYY-MM-DD)`, project.dueDate ?? "");
-                        if (due == null) return;
-                        void api(`/api/projects/${project.id}`, {
-                          method: "PATCH",
-                          body: JSON.stringify({ dueDate: due || null }),
-                        }).then(load);
-                      }}
-                    >
-                      Due date · {project.title}
-                    </button>
-                  ))}
-                  {projects.map(({ project }) => (
-                    <button
-                      key={`${project.id}-done`}
                       type="button"
                       onClick={() =>
-                        void api(`/api/projects/${project.id}`, {
-                          method: "PATCH",
-                          body: JSON.stringify({ status: "completed" }),
-                        }).then(load)
+                        void api(`/api/goals/${goal.id}`, { method: "PATCH", body: JSON.stringify({ status: "active" }) }).then(load)
                       }
                     >
-                      Complete {project.title}
+                      Reopen
                     </button>
-                  ))}
+                  )}
                   <button
                     type="button"
                     onClick={() =>
@@ -217,33 +190,78 @@ export function GoalsPage({ reloadKey }: { reloadKey: number }) {
                   <div className="pct-label">
                     {progress.total === 0 ? "No tasks yet" : `${Math.round((progress.ratio ?? 0) * 100)}% of tasks complete`}
                   </div>
-                  <button
-                    className="link-add"
-                    type="button"
-                    onClick={() => {
-                      const t = window.prompt("Task title");
-                      if (!t) return;
-                      void api("/api/tasks", { method: "POST", body: JSON.stringify({ title: t, projectId: project.id }) }).then(load);
-                    }}
-                  >
-                    {icons.plus} Add task
-                  </button>
+                  {taskDraft?.projectId === project.id ? (
+                    <form
+                      className="compose"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!taskDraft.title.trim()) return;
+                        void api("/api/tasks", {
+                          method: "POST",
+                          body: JSON.stringify({ title: taskDraft.title.trim(), projectId: project.id }),
+                        }).then(() => {
+                          setTaskDraft(null);
+                          return load();
+                        });
+                      }}
+                    >
+                      <div className="compose-row">
+                        <input
+                          className="input"
+                          placeholder="Task title"
+                          value={taskDraft.title}
+                          onChange={(e) => setTaskDraft({ projectId: project.id, title: e.target.value })}
+                          autoFocus
+                        />
+                        <button className="btn btn-primary" type="submit">
+                          Save
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <button
+                      className="link-add"
+                      type="button"
+                      onClick={() => setTaskDraft({ projectId: project.id, title: "" })}
+                    >
+                      {icons.plus} Add task
+                    </button>
+                  )}
                 </div>
               ))}
-              <button
-                className="link-add"
-                type="button"
-                onClick={() => {
-                  const t = window.prompt("Project title");
-                  if (!t) return;
-                  void api("/api/projects", {
-                    method: "POST",
-                    body: JSON.stringify({ title: t, goalId: goal.id, areaId: goal.areaId }),
-                  }).then(load);
-                }}
-              >
-                {icons.plus} Add project
-              </button>
+              {projectDraft?.goalId === goal.id ? (
+                <form
+                  className="compose"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!projectDraft.title.trim()) return;
+                    void api("/api/projects", {
+                      method: "POST",
+                      body: JSON.stringify({ title: projectDraft.title.trim(), goalId: goal.id, areaId: goal.areaId }),
+                    }).then(() => {
+                      setProjectDraft(null);
+                      return load();
+                    });
+                  }}
+                >
+                  <div className="compose-row">
+                    <input
+                      className="input"
+                      placeholder="Project title"
+                      value={projectDraft.title}
+                      onChange={(e) => setProjectDraft({ goalId: goal.id, title: e.target.value })}
+                      autoFocus
+                    />
+                    <button className="btn btn-primary" type="submit">
+                      Save
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button className="link-add" type="button" onClick={() => setProjectDraft({ goalId: goal.id, title: "" })}>
+                  {icons.plus} Add project
+                </button>
+              )}
             </article>
           );
         })}
@@ -260,7 +278,75 @@ export function GoalsPage({ reloadKey }: { reloadKey: number }) {
           }}
         />
       )}
+      {editingProject && (
+        <ProjectEditor
+          project={editingProject}
+          onClose={() => setEditingProject(null)}
+          onSaved={() => {
+            setEditingProject(null);
+            void load();
+          }}
+        />
+      )}
     </>
+  );
+}
+
+function ProjectEditor(props: {
+  project: GoalView["projects"][number]["project"];
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [title, setTitle] = useState(props.project.title);
+  const [dueDate, setDueDate] = useState(props.project.dueDate ?? "");
+  const patch = (body: Record<string, unknown>) =>
+    api(`/api/projects/${props.project.id}`, { method: "PATCH", body: JSON.stringify(body) }).then(props.onSaved);
+
+  return (
+    <div className="modal-backdrop" onClick={props.onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2 className="panel-title">Edit project</h2>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={props.onClose}>
+            Close
+          </button>
+        </div>
+        <div className="field">
+          <label>Title</label>
+          <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </div>
+        <div className="field">
+          <label>Due date</label>
+          <input className="input" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+        </div>
+        <div className="modal-actions">
+          {props.project.status === "completed" || props.project.status === "archived" ? (
+            <button type="button" className="btn btn-outline" onClick={() => void patch({ status: "active" })}>
+              Reopen
+            </button>
+          ) : (
+            <>
+              <button type="button" className="btn btn-outline" onClick={() => void patch({ status: "completed" })}>
+                Complete
+              </button>
+              <button type="button" className="btn btn-outline" onClick={() => void patch({ status: "archived" })}>
+                Archive
+              </button>
+            </>
+          )}
+          <button type="button" className="btn btn-ghost" onClick={props.onClose}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => void patch({ title, dueDate: dueDate || null })}
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 

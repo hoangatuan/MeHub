@@ -59,6 +59,8 @@ export function TodayPage({ reloadKey }: { reloadKey: number }) {
   const [filter, setFilter] = useState<"all" | "open" | "done">("all");
   const [preset, setPreset] = useState(25);
   const [editing, setEditing] = useState<Task | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
   const [phone, setPhone] = useState(() => window.innerWidth <= 900);
 
   const load = async () => {
@@ -435,17 +437,43 @@ export function TodayPage({ reloadKey }: { reloadKey: number }) {
                   <div className="list">{data.overdue.map((t) => taskRow(t, t.display, { overdue: true }))}</div>
                 </>
               )}
-              <button
-                className="link-add"
-                type="button"
-                onClick={() => {
-                  const title = window.prompt("Task title");
-                  if (!title) return;
-                  void api("/api/tasks", { method: "POST", body: JSON.stringify({ title, dueDate: date }) }).then(load);
-                }}
-              >
-                {icons.plus} Add a task
-              </button>
+              {adding ? (
+                <form
+                  className="compose"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!newTitle.trim()) return;
+                    void api("/api/tasks", {
+                      method: "POST",
+                      body: JSON.stringify({ title: newTitle.trim(), dueDate: date }),
+                    }).then(() => {
+                      setNewTitle("");
+                      setAdding(false);
+                      return load();
+                    });
+                  }}
+                >
+                  <div className="compose-row">
+                    <input
+                      className="input"
+                      placeholder="Task title"
+                      value={newTitle}
+                      onChange={(e) => setNewTitle(e.target.value)}
+                      autoFocus
+                    />
+                    <button className="btn btn-primary" type="submit">
+                      Save
+                    </button>
+                    <button className="btn btn-ghost" type="button" onClick={() => setAdding(false)}>
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button className="link-add" type="button" onClick={() => setAdding(true)}>
+                  {icons.plus} Add a task
+                </button>
+              )}
             </section>
             <section className="panel reflect-card">
               <div>

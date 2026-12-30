@@ -23,7 +23,9 @@ import {
   dailyPlanCompletionRate,
   focusSessionCount,
   habitCompletionRate,
+  isValidFocusSession,
   longestFocusSeconds,
+  longestFocusSession,
   projectProgress,
   tasksCompletedInRange,
   timeByKey,
@@ -1147,6 +1149,16 @@ export function createApp(uow: UnitOfWork) {
           sessionCount: focusSessionCount(sessions),
           averageSeconds: averageFocusSeconds(sessions),
           longestSeconds: longestFocusSeconds(sessions),
+          longest: (() => {
+            const session = longestFocusSession(sessions.filter(isValidFocusSession));
+            if (!session) return null;
+            const task = session.taskId ? uow.tasks.get(session.taskId) : null;
+            return {
+              seconds: session.actualDurationSeconds ?? 0,
+              localDate: session.startedLocalDate,
+              taskTitle: task?.title ?? null,
+            };
+          })(),
           byDay: (() => {
             const days: Array<{ date: LocalDate; seconds: number }> = [];
             for (let d = from; d <= to; d = addDays(d, 1)) {

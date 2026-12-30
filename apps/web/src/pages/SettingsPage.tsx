@@ -12,6 +12,7 @@ export function SettingsPage({ connected }: { connected: boolean }) {
   );
   const [areaName, setAreaName] = useState("");
   const [areaColor, setAreaColor] = useState("#6b8cae");
+  const [editingArea, setEditingArea] = useState<(typeof areas)[number] | null>(null);
 
   const loadAreas = async () => {
     const data = await api<{ areas: typeof areas }>("/api/areas");
@@ -151,25 +152,8 @@ export function SettingsPage({ connected }: { connected: boolean }) {
               {area.archivedAt ? " · archived" : ""}
             </span>
             <Menu label={`Area ${area.name}`}>
-              <button
-                type="button"
-                onClick={() => {
-                  const name = window.prompt("Rename area", area.name);
-                  if (!name) return;
-                  void api(`/api/areas/${area.id}`, { method: "PATCH", body: JSON.stringify({ name }) }).then(loadAreas);
-                }}
-              >
-                Rename
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const color = window.prompt("Color hex", area.color ?? "#6b8cae");
-                  if (!color) return;
-                  void api(`/api/areas/${area.id}`, { method: "PATCH", body: JSON.stringify({ color }) }).then(loadAreas);
-                }}
-              >
-                Change color
+              <button type="button" onClick={() => setEditingArea(area)}>
+                Edit
               </button>
               {area.archivedAt ? (
                 <button
@@ -190,6 +174,62 @@ export function SettingsPage({ connected }: { connected: boolean }) {
           </div>
         ))}
       </section>
+      {editingArea && (
+        <AreaEditor
+          area={editingArea}
+          onClose={() => setEditingArea(null)}
+          onSaved={() => {
+            setEditingArea(null);
+            void loadAreas();
+          }}
+        />
+      )}
     </>
+  );
+}
+
+function AreaEditor(props: {
+  area: { id: string; name: string; color: string | null };
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [name, setName] = useState(props.area.name);
+  const [color, setColor] = useState(props.area.color ?? "#6b8cae");
+  return (
+    <div className="modal-backdrop" onClick={props.onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2 className="panel-title">Edit area</h2>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={props.onClose}>
+            Close
+          </button>
+        </div>
+        <div className="field">
+          <label>Name</label>
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div className="field">
+          <label>Color</label>
+          <input className="input" type="color" value={color} onChange={(e) => setColor(e.target.value)} />
+        </div>
+        <div className="modal-actions">
+          <button type="button" className="btn btn-ghost" onClick={props.onClose}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() =>
+              void api(`/api/areas/${props.area.id}`, {
+                method: "PATCH",
+                body: JSON.stringify({ name, color }),
+              }).then(props.onSaved)
+            }
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
