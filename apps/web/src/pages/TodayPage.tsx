@@ -1,25 +1,53 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, formatDuration, formatTimer, shiftDate, todayLocal } from "../api";
+import { dueLabel, formatLongDate, formatShortDate, habitIconClass } from "../format";
 import { icons } from "../icons";
+import { Menu } from "../components/Menu";
+import { TaskEditor } from "../components/TaskEditor";
 
+type Display = {
+  projectTitle: string | null;
+  areaName: string | null;
+  areaColor: string | null;
+};
+type Task = {
+  id: string;
+  title: string;
+  status: string;
+  priority: string;
+  dueDate: string | null;
+  projectId: string | null;
+  description: string | null;
+};
 type TodayData = {
   localDate: string;
   summary: {
     planCompleted: number;
     planTotal: number;
     focusSeconds: number;
+    focusSessions: number;
     habitsCompleted: number;
     habitsTotal: number;
   };
   plan: Array<{
-    task: { id: string; title: string; status: string; priority: string };
+    task: Task;
+    display: Display;
     badges: { due: boolean; planned: boolean };
     item: { completedOnDateAt: string | null };
   }>;
-  overdue: Array<{ id: string; title: string; dueDate: string }>;
-  habits: Array<{ habit: { id: string; title: string }; completed: boolean }>;
-  activeFocus: { session: { id: string; targetDurationSeconds: number }; remainingSeconds: number } | null;
+  overdue: Array<Task & { display: Display }>;
+  habits: Array<{
+    habit: { id: string; title: string };
+    completed: boolean;
+    streak: number;
+    areaName: string | null;
+    areaColor: string | null;
+  }>;
+  activeFocus: {
+    session: { id: string; targetDurationSeconds: number; taskId: string | null };
+    remainingSeconds: number;
+  } | null;
   day: { energyRating: number | null; wentWell: string | null } | null;
 };
 
@@ -28,6 +56,10 @@ export function TodayPage({ reloadKey }: { reloadKey: number }) {
   const [data, setData] = useState<TodayData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
+  const [filter, setFilter] = useState<"all" | "open" | "done">("all");
+  const [preset, setPreset] = useState(25);
+  const [editing, setEditing] = useState<Task | null>(null);
+  const [phone, setPhone] = useState(() => window.innerWidth <= 900);
 
   const load = async () => {
     try {
@@ -45,200 +77,407 @@ export function TodayPage({ reloadKey }: { reloadKey: number }) {
   }, [date, reloadKey]);
 
   useEffect(() => {
+    const onResize = () => setPhone(window.innerWidth <= 900);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  useEffect(() => {
     if (remaining == null) return;
     const id = window.setInterval(() => setRemaining((r) => (r == null ? r : Math.max(0, r - 1))), 1000);
     return () => clearInterval(id);
   }, [data?.activeFocus?.session.id]);
+
+  const isToday = date === todayLocal();
+  const planDone = (row: TodayData["plan"][number]) =>
+    row.task.status === "completed" || !!row.item.completedOnDateAt;
+
+  const visiblePlan = useMemo(() => {
+    if (!data) return [];
+    return data.plan.filter((row) => {
+      const done = planDone(row);
+      if (filter === "open") return !done;
+      if (filter === "done") return done;
+      return true;
+    });
+  }, [data, filter]);
 
   const toggleTask = async (taskId: string, completed: boolean) => {
     await api(`/api/tasks/${taskId}/${completed ? "reopen" : "complete"}`, { method: "POST" });
     await load();
   };
 
-  const toggleHabit = async (habitId: string, completed: boolean) => {
-    await api(`/api/habits/${habitId}/${completed ? "uncheck" : "check"}`, {
-      method: "POST",
-      body: JSON.stringify({ localDate: date }),
-    });
-    await load();
-  };
-
-  const startFocus = async (seconds: number, taskId?: string) => {
+  const startFocus = async (taskId?: string) => {
     await api("/api/focus/start", {
       method: "POST",
-      body: JSON.stringify({ targetDurationSeconds: seconds, taskId: taskId ?? null }),
+      body: JSON.stringify({ targetDurationSeconds: preset * 60, taskId: taskId ?? null }),
     });
     await load();
   };
 
-  if (error) return <div className="page"><p className="error">{error}</p></div>;
-  if (!data) return <div className="page"><p className="muted">Loading…</p></div>;
+  const cyclePreset = () => setPreset((p) => (p === 25 ? 30 : p === 30 ? 45 : 25));
 
-  const isToday = date === todayLocal();
+  if (error) return <p className="error">{error}</p>;
+  if (!data) return <p className="muted">Loading…</p>;
+
+  const remainingPlan = Math.max(0, data.summary.planTotal - data.summary.planCompleted);
+  const habitPct =
+    data.summary.habitsTotal === 0
+      ? null
+      : Math.round((data.summary.habitsCompleted / data.summary.habitsTotal) * 100);
+  const focusTask =
+    data.plan.find((p) => p.task.id === data.activeFocus?.session.taskId)?.task.title ??
+    data.plan.find((p) => !planDone(p))?.task.title ??
+    "Unassigned";
+
+  const habitIcon = (name: string | null) => {
+    if (name === "Health") return icons.heart;
+    if (name === "Indie") return icons.phone;
+    return icons.book;
+  };
+
+  const taskRow = (
+    task: Task,
+    display: Display,
+    opts: { done?: boolean; planned?: boolean; overdue?: boolean; compact?: boolean },
+  ) => (
+    <div className="list-row" key={task.id} style={opts.compact ? { padding: "8px 2px" } : undefined}>
+      <button
+        className={`check ${opts.done ? "done" : ""}`}
+        type="button"
+        aria-label={opts.done ? "Reopen" : "Complete"}
+        onClick={() => void toggleTask(task.id, !!opts.done)}
+      >
+        {opts.done ? icons.check : null}
+      </button>
+      <div className="row-body">
+        <div className={`row-title ${opts.done ? "done" : ""}`}>{task.title}</div>
+        <div className="row-sub">
+          <span className="meta-line">
+            <span className="dot-swatch" style={{ background: display.areaColor ?? "var(--text-muted)" }} />
+            {display.projectTitle ?? "Inbox"}
+            <span className="sep">·</span>
+            {opts.overdue
+              ? formatShortDate(task.dueDate!)
+              : opts.planned && !opts.done
+                ? "Planned"
+                : dueLabel(task.dueDate, date) || (opts.planned ? "Planned" : "Today")}
+          </span>
+          {task.priority === "high" && <span className="badge badge-high">High</span>}
+          {opts.overdue && <span className="badge badge-overdue">Overdue</span>}
+        </div>
+      </div>
+      {!opts.compact && (
+        <div className="row-actions">
+          {!opts.done && (
+            <button className="btn-icon-sm" type="button" aria-label="Start focus" onClick={() => void startFocus(task.id)}>
+              {icons.play}
+            </button>
+          )}
+          <Menu label="More">
+            <button type="button" onClick={() => setEditing(task)}>
+              Edit
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                void api("/api/today/plan", { method: "POST", body: JSON.stringify({ taskId: task.id }) }).then(load)
+              }
+            >
+              Add to plan
+            </button>
+            <button
+              type="button"
+              onClick={() => void api(`/api/today/plan/${task.id}`, { method: "DELETE" }).then(load)}
+            >
+              Remove from plan
+            </button>
+            <button type="button" onClick={() => void api(`/api/tasks/${task.id}/archive`, { method: "POST" }).then(load)}>
+              Archive
+            </button>
+          </Menu>
+        </div>
+      )}
+    </div>
+  );
+
+  const focusCard = (
+    <section className="focus-card" style={phone ? { minHeight: 148, padding: 16 } : undefined}>
+      <div className="focus-label">Focus session</div>
+      <div className="focus-task">{focusTask}</div>
+      <div className="focus-time" style={phone ? { fontSize: "2rem", marginTop: 12 } : undefined}>
+        {data.activeFocus && remaining != null ? formatTimer(remaining) : formatTimer(preset * 60)}
+      </div>
+      <div className="focus-actions" style={phone ? { paddingTop: 12 } : undefined}>
+        {data.activeFocus ? (
+          <>
+            <button className="btn-focus" type="button" onClick={() => void api("/api/focus/end", { method: "POST" }).then(load)}>
+              End early
+            </button>
+            <button
+              className="focus-select"
+              type="button"
+              onClick={() => void api("/api/focus/discard", { method: "POST" }).then(load)}
+            >
+              Discard
+            </button>
+          </>
+        ) : (
+          <>
+            <button className="btn-focus" type="button" onClick={() => void startFocus()}>
+              Start focus
+            </button>
+            <button className="focus-select" type="button" onClick={cyclePreset}>
+              {preset} min {phone ? null : icons.chevDown}
+            </button>
+          </>
+        )}
+      </div>
+    </section>
+  );
+
+  const habitsCard = phone ? (
+    <section className="panel" style={{ padding: 14 }}>
+      <div className="panel-head" style={{ marginBottom: 6 }}>
+        <h2 className="panel-title">Habits</h2>
+        <span className="panel-meta">
+          {data.summary.habitsCompleted}/{data.summary.habitsTotal}
+        </span>
+      </div>
+      <div className="list">
+        {data.habits.map((h) => (
+          <div className="list-row" key={h.habit.id} style={{ padding: "8px 2px" }}>
+            <button
+              className={`check ${h.completed ? "done" : ""}`}
+              type="button"
+              aria-label={`Check ${h.habit.title}`}
+              onClick={() =>
+                void api(`/api/habits/${h.habit.id}/${h.completed ? "uncheck" : "check"}`, {
+                  method: "POST",
+                  body: JSON.stringify({ localDate: date }),
+                }).then(load)
+              }
+            >
+              {h.completed ? icons.check : null}
+            </button>
+            <div className="row-body">
+              <div className={`row-title ${h.completed ? "done" : ""}`}>{h.habit.title}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  ) : (
+    <section className="panel">
+      <div className="panel-head">
+        <h2 className="panel-title">Daily habits</h2>
+        <Link className="link-quiet" to="/habits">
+          All →
+        </Link>
+      </div>
+      {data.habits.map((h) => (
+        <div className="habit-row" key={h.habit.id}>
+          <div className={habitIconClass(h.areaName)}>{habitIcon(h.areaName)}</div>
+          <div className="row-body">
+            <div className="row-title">{h.habit.title}</div>
+            <div className="row-sub">{h.streak} day streak</div>
+          </div>
+          <button
+            className={`check ${h.completed ? "done" : ""}`}
+            type="button"
+            aria-label={`Check ${h.habit.title}`}
+            onClick={() =>
+              void api(`/api/habits/${h.habit.id}/${h.completed ? "uncheck" : "check"}`, {
+                method: "POST",
+                body: JSON.stringify({ localDate: date }),
+              }).then(load)
+            }
+          >
+            {h.completed ? icons.check : null}
+          </button>
+        </div>
+      ))}
+      <Link className="link-add" to="/habits">
+        {icons.plus} Add a habit
+      </Link>
+    </section>
+  );
 
   return (
-    <div className="page today-page">
-      <div className="page-header">
+    <>
+      {!phone && <div className="crumb">Today / {formatLongDate(date)}</div>}
+      <div className="page-head" style={phone ? { marginBottom: 10 } : undefined}>
         <div>
           <h1>Today</h1>
-          <p className="page-sub">Execute this day. Plan, focus, habits.</p>
-        </div>
-        <div className="date-nav">
-          <button type="button" className="icon-btn" onClick={() => setDate(shiftDate(date, -1))} aria-label="Previous day">
-            {icons.chevL}
-          </button>
-          <span className="date-label">{date}{isToday ? " · today" : ""}</span>
-          <button type="button" className="icon-btn" onClick={() => setDate(shiftDate(date, 1))} aria-label="Next day">
-            {icons.chevR}
-          </button>
-        </div>
-      </div>
-
-      <div className="summary-row">
-        <div className="summary-card">
-          <div className="summary-label">Plan</div>
-          <div className="summary-value">
-            {data.summary.planCompleted}/{data.summary.planTotal}
-          </div>
-        </div>
-        <div className="summary-card">
-          <div className="summary-label">Focus</div>
-          <div className="summary-value">{formatDuration(data.summary.focusSeconds)}</div>
-        </div>
-        <div className="summary-card">
-          <div className="summary-label">Habits</div>
-          <div className="summary-value">
-            {data.summary.habitsCompleted}/{data.summary.habitsTotal}
-          </div>
-        </div>
-      </div>
-
-      <div className="today-grid">
-        <section className="panel">
-          <div className="panel-header">
-            <h2>Today’s tasks</h2>
-          </div>
-          {data.overdue.length > 0 && (
-            <div className="overdue-block">
-              <div className="section-label">Overdue</div>
-              {data.overdue.map((t) => (
-                <div key={t.id} className="task-row">
-                  <button type="button" className="check" onClick={() => void toggleTask(t.id, false)} aria-label="Complete">
-                    {icons.check}
-                  </button>
-                  <div className="task-main">
-                    <div className="task-title">{t.title}</div>
-                    <div className="task-meta">Due {t.dueDate}</div>
-                  </div>
-                  <button type="button" className="btn-text" onClick={() => void api("/api/today/plan", { method: "POST", body: JSON.stringify({ taskId: t.id }) }).then(load)}>
-                    Add to plan
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-          {data.plan.length === 0 ? (
-            <p className="empty">No tasks planned. Capture one or set a deadline for today.</p>
-          ) : (
-            data.plan.map((row) => {
-              const done = row.task.status === "completed" || !!row.item.completedOnDateAt;
-              return (
-                <div key={row.task.id} className={`task-row ${done ? "done" : ""}`}>
-                  <button
-                    type="button"
-                    className={`check ${done ? "checked" : ""}`}
-                    onClick={() => void toggleTask(row.task.id, done)}
-                    aria-label={done ? "Reopen" : "Complete"}
-                  >
-                    {icons.check}
-                  </button>
-                  <div className="task-main">
-                    <div className="task-title">{row.task.title}</div>
-                    <div className="task-meta">
-                      {row.badges.due && <span className="chip">Due</span>}
-                      {row.badges.planned && <span className="chip">Planned</span>}
-                    </div>
-                  </div>
-                  {!done && (
-                    <button
-                      type="button"
-                      className="icon-btn"
-                      aria-label="Start focus"
-                      onClick={() => void startFocus(25 * 60, row.task.id)}
-                    >
-                      {icons.play}
-                    </button>
-                  )}
-                </div>
-              );
-            })
-          )}
-
-          <div className="panel-header" style={{ marginTop: 24 }}>
-            <h2>Daily reflection</h2>
-            <Link className="btn-text" to={`/review?date=${date}`}>
-              Reflect
-            </Link>
-          </div>
-          <p className="muted">
-            {data.day?.wentWell || data.day?.energyRating
-              ? `Energy ${data.day.energyRating ?? "—"} · ${data.day.wentWell ?? "No notes yet"}`
-              : "Capture what went well and what to improve."}
+          <p className="lede">
+            {phone
+              ? `${data.summary.planCompleted}/${data.summary.planTotal} · ${formatDuration(data.summary.focusSeconds)} · ${data.summary.habitsCompleted}/${data.summary.habitsTotal}`
+              : "Clear the plan. Keep the streak."}
           </p>
-        </section>
+        </div>
+        <div className="page-head-actions">
+          <div className="date-nav" aria-label="Change date">
+            <button className="btn btn-icon-sm" type="button" aria-label="Previous day" onClick={() => setDate(shiftDate(date, -1))}>
+              {icons.chevL}
+            </button>
+            <span className="date-label">{phone ? formatShortDate(date) : formatLongDate(date)}</span>
+            <button className="btn btn-icon-sm" type="button" aria-label="Next day" onClick={() => setDate(shiftDate(date, 1))}>
+              {icons.chevR}
+            </button>
+          </div>
+        </div>
+      </div>
 
-        <aside className="today-side">
-          <section className="panel focus-card">
-            <div className="panel-header">
-              <h2>Focus session</h2>
-              <Link to="/focus" className="btn-text">
-                Open
-              </Link>
+      {!phone && (
+        <div className="summary-cards">
+          <div className="summary-card">
+            <div className="label">Task progress</div>
+            <div className="value">
+              {data.summary.planCompleted} / {data.summary.planTotal}
             </div>
-            {data.activeFocus && remaining != null ? (
+            <div className="progress thin">
+              <span
+                style={{
+                  width: `${data.summary.planTotal ? (data.summary.planCompleted / data.summary.planTotal) * 100 : 0}%`,
+                }}
+              />
+            </div>
+            <div className="hint">{remainingPlan} remaining</div>
+          </div>
+          <div className="summary-card">
+            <div className="label">Focus time</div>
+            <div className="value">{formatDuration(data.summary.focusSeconds)}</div>
+            <div className="hint">{data.summary.focusSessions} sessions</div>
+          </div>
+          <div className="summary-card">
+            <div className="label">Habits</div>
+            <div className="value">
+              {data.summary.habitsCompleted} / {data.summary.habitsTotal}
+            </div>
+            <div className="progress thin">
+              <span style={{ width: `${habitPct ?? 0}%` }} />
+            </div>
+            <div className="hint">{habitPct == null ? "No habits yet" : `${habitPct}% complete`}</div>
+          </div>
+        </div>
+      )}
+
+      {phone ? (
+        <div className="stack" style={{ gap: 10 }}>
+          {focusCard}
+          <section className="panel" style={{ padding: 14 }}>
+            <div className="panel-head" style={{ marginBottom: 8 }}>
+              <h2 className="panel-title">
+                Tasks <span className="count-pill">{data.plan.length}</span>
+              </h2>
+            </div>
+            <div className="list">
+              {data.plan.map((row) =>
+                taskRow(row.task, row.display, { done: planDone(row), planned: row.badges.planned, compact: true }),
+              )}
+            </div>
+            {data.overdue.length > 0 && (
               <>
-                <div className="timer mono">{formatTimer(remaining)}</div>
-                <div className="focus-actions">
-                  <button type="button" className="btn-secondary" onClick={() => void api("/api/focus/end", { method: "POST" }).then(load)}>
-                    End early
-                  </button>
-                  <button type="button" className="btn-text" onClick={() => void api("/api/focus/discard", { method: "POST" }).then(load)}>
-                    Discard
-                  </button>
+                <div className="section-label">
+                  <span>Overdue</span>
                 </div>
-              </>
-            ) : (
-              <>
-                <p className="muted">Pick a length and start. Remaining time comes from the server.</p>
-                <div className="preset-row">
-                  {[25, 30, 45].map((m) => (
-                    <button key={m} type="button" className="btn-secondary" onClick={() => void startFocus(m * 60)}>
-                      {m}m
-                    </button>
-                  ))}
+                <div className="list">
+                  {data.overdue.map((t) => taskRow(t, t.display, { overdue: true, compact: true }))}
                 </div>
               </>
             )}
+            <button
+              className="link-add"
+              type="button"
+              style={{ marginBottom: 28 }}
+              onClick={() => document.getElementById("today-habits")?.scrollIntoView({ behavior: "smooth" })}
+            >
+              Show more
+            </button>
           </section>
-
-          <section className="panel">
-            <div className="panel-header">
-              <h2>Daily habits</h2>
+          <div id="today-habits">{habitsCard}</div>
+          <section className="panel reflect-card" style={{ padding: 14 }}>
+            <div>
+              <h2 className="panel-title">Daily reflection</h2>
+              <p>Close the day.</p>
             </div>
-            {data.habits.map((h) => (
-              <label key={h.habit.id} className="habit-row">
-                <input
-                  type="checkbox"
-                  checked={h.completed}
-                  onChange={() => void toggleHabit(h.habit.id, h.completed)}
-                />
-                <span>{h.habit.title}</span>
-              </label>
-            ))}
-            {data.habits.length === 0 && <p className="empty">No habits yet.</p>}
+            <Link className="btn btn-outline btn-sm" to={`/review?date=${date}`}>
+              Reflect
+            </Link>
           </section>
-        </aside>
-      </div>
-    </div>
+        </div>
+      ) : (
+        <div className="today-grid">
+          <div className="stack">
+            <section className="panel">
+              <div className="panel-head">
+                <h2 className="panel-title">
+                  Today’s tasks <span className="count-pill">{data.plan.length}</span>
+                </h2>
+                <div className="segmented" role="tablist">
+                  {(["all", "open", "done"] as const).map((f) => (
+                    <button key={f} type="button" className={filter === f ? "active" : ""} onClick={() => setFilter(f)}>
+                      {f[0]!.toUpperCase() + f.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="list">
+                {visiblePlan.map((row) =>
+                  taskRow(row.task, row.display, { done: planDone(row), planned: row.badges.planned }),
+                )}
+              </div>
+              {isToday && data.overdue.length > 0 && (
+                <>
+                  <div className="section-label">
+                    <span>Overdue</span>
+                  </div>
+                  <div className="list">{data.overdue.map((t) => taskRow(t, t.display, { overdue: true }))}</div>
+                </>
+              )}
+              <button
+                className="link-add"
+                type="button"
+                onClick={() => {
+                  const title = window.prompt("Task title");
+                  if (!title) return;
+                  void api("/api/tasks", { method: "POST", body: JSON.stringify({ title, dueDate: date }) }).then(load);
+                }}
+              >
+                {icons.plus} Add a task
+              </button>
+            </section>
+            <section className="panel reflect-card">
+              <div>
+                <h2 className="panel-title">Daily reflection</h2>
+                <p>
+                  {data.day?.wentWell || data.day?.energyRating
+                    ? `Energy ${data.day.energyRating ?? "—"} · ${data.day.wentWell ?? "Saved"}`
+                    : "Take a moment to review your day."}
+                </p>
+              </div>
+              <Link className="btn btn-outline btn-sm" to={`/review?date=${date}`}>
+                {icons.pencil} Reflect
+              </Link>
+            </section>
+          </div>
+          <aside className="stack">
+            {focusCard}
+            {habitsCard}
+          </aside>
+        </div>
+      )}
+
+      {editing && (
+        <TaskEditor
+          task={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            void load();
+          }}
+        />
+      )}
+    </>
   );
 }

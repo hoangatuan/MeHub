@@ -201,6 +201,8 @@ Resolved for phase 1 (update this section if they change):
 
 Domain core exports an `App` (or equivalent) built from repository interfaces. HTTP maps 1:1 onto named commands and queries. Mutating commands append `activity_log` in the same SQLite transaction and emit a change event for SSE clients.
 
+Phase 1 list queries used by the UI include display metadata (`projectTitle`, `areaName`, `areaColor`) on tasks and Today rows. Restore commands exist for areas, tasks, and habits (`POST /api/{areas|tasks|habits}/:id/restore`). Insights `byDay` includes every date in the selected range, and plan completion treats a same-day `completedLocalDate` as done when the DailyPlanItem snapshot is missing. Habit 30-day rates use the 30 ended days before the current local date.
+
 ### Focus session state
 
 Status is a closed set: `active` → `completed` | `endedEarly` | `discarded`. At most one `active` row. Remaining time is always `expectedEndAt - now` from persisted timestamps. Expiry reconciliation runs on read of the active session and before starting a new one.

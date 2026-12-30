@@ -92,6 +92,10 @@ export function createHttpApp(app: App, config: ServerConfig) {
     const id = asEntityId(idParam.parse(c.req.param("id")));
     return c.json({ area: app.archiveArea(id, clientContextFromRequest(c)) });
   });
+  http.post("/api/areas/:id/restore", async (c) => {
+    const id = asEntityId(idParam.parse(c.req.param("id")));
+    return c.json({ area: app.restoreArea(id, clientContextFromRequest(c)) });
+  });
 
   // Goals
   http.get("/api/goals", (c) => c.json({ goals: app.listGoalsView() }));
@@ -203,7 +207,7 @@ export function createHttpApp(app: App, config: ServerConfig) {
       | "completed"
       | "archived"
       | undefined;
-    return c.json({ tasks: app.listTasks(filter), openCount: app.openTaskCount() });
+    return c.json({ tasks: app.listTasksView(filter), openCount: app.openTaskCount() });
   });
   http.post("/api/tasks", async (c) => {
     const body = z
@@ -263,6 +267,10 @@ export function createHttpApp(app: App, config: ServerConfig) {
   http.post("/api/tasks/:id/archive", async (c) => {
     const id = asEntityId(idParam.parse(c.req.param("id")));
     return c.json({ task: app.archiveTask(id, clientContextFromRequest(c)) });
+  });
+  http.post("/api/tasks/:id/restore", async (c) => {
+    const id = asEntityId(idParam.parse(c.req.param("id")));
+    return c.json({ task: app.restoreTask(id, clientContextFromRequest(c)) });
   });
 
   // Today / plan
@@ -360,6 +368,10 @@ export function createHttpApp(app: App, config: ServerConfig) {
   http.post("/api/habits/:id/archive", async (c) => {
     const id = asEntityId(idParam.parse(c.req.param("id")));
     return c.json({ habit: app.archiveHabit(id, clientContextFromRequest(c)) });
+  });
+  http.post("/api/habits/:id/restore", async (c) => {
+    const id = asEntityId(idParam.parse(c.req.param("id")));
+    return c.json({ habit: app.restoreHabit(id, clientContextFromRequest(c)) });
   });
   http.post("/api/habits/:id/check", async (c) => {
     const id = asEntityId(idParam.parse(c.req.param("id")));

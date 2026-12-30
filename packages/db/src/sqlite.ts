@@ -285,7 +285,7 @@ export function createSqliteUnitOfWork(db: Db): UnitOfWork {
 
     tasks: {
       list: () =>
-        db.prepare("SELECT * FROM tasks ORDER BY created_at DESC").all().map((r) => mapTask(r as Record<string, unknown>)),
+        db.prepare("SELECT * FROM tasks ORDER BY created_at").all().map((r) => mapTask(r as Record<string, unknown>)),
       get: (id) => {
         const r = db.prepare("SELECT * FROM tasks WHERE id = ?").get(id) as Record<string, unknown> | undefined;
         return r ? mapTask(r) : null;
@@ -297,7 +297,7 @@ export function createSqliteUnitOfWork(db: Db): UnitOfWork {
           .map((r) => mapTask(r as Record<string, unknown>)),
       listOpen: () =>
         db
-          .prepare("SELECT * FROM tasks WHERE status = 'open' ORDER BY created_at DESC")
+          .prepare("SELECT * FROM tasks WHERE status = 'open' ORDER BY created_at")
           .all()
           .map((r) => mapTask(r as Record<string, unknown>)),
       insert: (t) => {
