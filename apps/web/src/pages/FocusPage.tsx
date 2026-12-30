@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api, formatDuration, formatTimer, todayLocal } from "../api";
 
 export function FocusPage({ reloadKey }: { reloadKey: number }) {
@@ -7,18 +8,29 @@ export function FocusPage({ reloadKey }: { reloadKey: number }) {
     remainingSeconds: number;
   } | null>(null);
   const [remaining, setRemaining] = useState(0);
+  const [preset, setPreset] = useState(25);
+  const [custom, setCustom] = useState("");
   const [history, setHistory] = useState<
-    Array<{ id: string; status: string; actualDurationSeconds: number | null; targetDurationSeconds: number }>
+    Array<{
+      id: string;
+      status: string;
+      actualDurationSeconds: number | null;
+      targetDurationSeconds: number;
+      taskId: string | null;
+    }>
   >([]);
+  const [tasks, setTasks] = useState<Record<string, string>>({});
 
   const load = async () => {
-    const [a, today] = await Promise.all([
+    const [a, today, taskList] = await Promise.all([
       api<{ active: typeof active }>("/api/focus/active"),
-      api<{ focusHistory: typeof history }>(`/api/today?date=${todayLocal()}`),
+      api<{ focusHistory: typeof history; summary: { focusSeconds: number } }>(`/api/today?date=${todayLocal()}`),
+      api<{ tasks: Array<{ id: string; title: string }> }>("/api/tasks?filter=open"),
     ]);
     setActive(a.active);
     setRemaining(a.active?.remainingSeconds ?? 0);
     setHistory(today.focusHistory.filter((s) => s.status !== "active"));
+    setTasks(Object.fromEntries(taskList.tasks.map((t) => [t.id, t.title])));
   };
 
   useEffect(() => {
@@ -40,74 +52,103 @@ export function FocusPage({ reloadKey }: { reloadKey: number }) {
       void load();
     }, ms);
     return () => clearTimeout(t);
-  }, [active?.session.id, active?.session.targetDurationSeconds]);
+  }, [active?.session.id]);
+
+  const total = history.reduce((s, h) => s + (h.actualDurationSeconds ?? 0), 0);
 
   return (
-    <div className="page focus-page">
-      <div className="page-header">
+    <>
+      <div className="crumb">Focus / Session</div>
+      <div className="page-head">
         <div>
           <h1>Focus</h1>
-          <p className="page-sub">One session at a time. Timer state lives on the server.</p>
+          <p className="lede">One session at a time. History stays with the day.</p>
+        </div>
+        <div className="page-head-actions">
+          <Link className="btn btn-ghost btn-sm" to="/today">
+            ← Today
+          </Link>
         </div>
       </div>
 
-      <section className="panel focus-card large">
-        {active ? (
-          <>
-            <div className="timer mono">{formatTimer(remaining)}</div>
-            <div className="focus-actions">
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => void api("/api/focus/end", { method: "POST" }).then(load)}
-              >
-                End early
-              </button>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => void api("/api/focus/discard", { method: "POST" }).then(load)}
-              >
-                Discard
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <p className="muted">Start a session. Completing a task will not end it.</p>
-            <div className="preset-row">
-              {[25, 30, 45].map((m) => (
+      <div className="focus-layout">
+        <section className="focus-card timer-hero">
+          <div className="focus-label">{active ? "In progress" : "Focus session"}</div>
+          <div className="focus-time">{active ? formatTimer(remaining) : formatTimer(preset * 60)}</div>
+          <div className="focus-task">
+            {active?.session.taskId ? tasks[active.session.taskId] ?? "Linked task" : "Unassigned"}
+          </div>
+          <div className="timer-controls">
+            {active ? (
+              <>
+                <button className="btn-focus" type="button" onClick={() => void api("/api/focus/end", { method: "POST" }).then(load)}>
+                  End early
+                </button>
+                <button className="btn btn-ghost" type="button" onClick={() => void api("/api/focus/discard", { method: "POST" }).then(load)}>
+                  Discard
+                </button>
+              </>
+            ) : (
+              <>
                 <button
-                  key={m}
+                  className="btn-focus"
                   type="button"
-                  className="btn-primary"
                   onClick={() =>
                     void api("/api/focus/start", {
                       method: "POST",
-                      body: JSON.stringify({ targetDurationSeconds: m * 60 }),
+                      body: JSON.stringify({
+                        targetDurationSeconds: (Number(custom) > 0 ? Number(custom) : preset) * 60,
+                      }),
                     }).then(load)
                   }
                 >
-                  {m} min
+                  Start focus
                 </button>
-              ))}
-            </div>
-          </>
-        )}
-      </section>
-
-      <section className="panel">
-        <h2>Today’s sessions</h2>
-        {history.length === 0 && <p className="empty">No sessions yet today.</p>}
-        {history.map((s) => (
-          <div key={s.id} className="breakdown-row">
-            <span>{s.status}</span>
-            <span>
-              {formatDuration(s.actualDurationSeconds)} / {formatDuration(s.targetDurationSeconds)}
-            </span>
+                <button
+                  className="focus-select"
+                  type="button"
+                  onClick={() => setPreset((p) => (p === 25 ? 30 : p === 30 ? 45 : 25))}
+                >
+                  {preset} min
+                </button>
+                <input
+                  className="focus-select"
+                  inputMode="numeric"
+                  placeholder="Custom"
+                  aria-label="Custom minutes"
+                  value={custom}
+                  onChange={(e) => setCustom(e.target.value)}
+                  onBlur={() => {
+                    const n = Number(custom);
+                    if (n > 0) setPreset(n);
+                  }}
+                  style={{ width: 72 }}
+                />
+              </>
+            )}
           </div>
-        ))}
-      </section>
-    </div>
+        </section>
+
+        <section className="panel">
+          <div className="panel-head">
+            <h2 className="panel-title">Today’s sessions</h2>
+            <span className="panel-meta">{formatDuration(total)}</span>
+          </div>
+          <div className="list">
+            {history.length === 0 && <p className="empty">No sessions yet today.</p>}
+            {history.map((s) => (
+              <div className="list-row" key={s.id}>
+                <div className="row-body">
+                  <div className="row-title">{s.taskId ? tasks[s.taskId] ?? "Session" : "Unassigned"}</div>
+                  <div className="row-sub">
+                    {s.status} · {formatDuration(s.actualDurationSeconds)}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </>
   );
 }

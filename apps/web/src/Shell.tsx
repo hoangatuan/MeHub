@@ -53,23 +53,19 @@ export function Shell(props: {
           </div>
         </div>
       </aside>
-
-      <div className="main-wrap">
-        <header className="topbar phone-only">
-          <div className="brand">
-            <div className="brand-mark">{icons.logo}</div>
-            <span>MeHub</span>
-          </div>
-          <div className="topbar-actions">
-            <button type="button" className="icon-btn" aria-label="Quick capture" onClick={props.onCapture}>
+      <div className="main">
+        <div className="phone-top">
+          <div className="brand-mini">MeHub</div>
+          <div className="actions">
+            <button className="btn btn-icon-sm" type="button" aria-label="Quick capture" onClick={props.onCapture}>
               {icons.plus}
             </button>
-            <button type="button" className="icon-btn" aria-label="Settings" onClick={props.onSettings}>
+            <button className="btn btn-icon-sm" type="button" aria-label="Settings" onClick={props.onSettings}>
               {icons.settings}
             </button>
           </div>
-        </header>
-        <main className="main">{props.children}</main>
+        </div>
+        <main className="content">{props.children}</main>
         <nav className="bottom-nav" aria-label="Phone">
           {nav.map((n) => (
             <NavLink key={n.to} to={n.to} className={({ isActive }) => (isActive ? "active" : "")}>

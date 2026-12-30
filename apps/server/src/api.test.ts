@@ -72,6 +72,28 @@ describe("HTTP API", () => {
     db.close();
   });
 
+  it("counts same-day completions toward today's plan", async () => {
+    const { http, headers, db } = setup();
+    const created = await http.request("/api/tasks", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ title: "Done then planned", dueDate: "2025-12-24" }),
+    });
+    const taskId = (await created.json()).task.id as string;
+    const before = await http.request("/api/today", { headers });
+    expect((await before.json()).summary.planTotal).toBeGreaterThanOrEqual(1);
+    await http.request(`/api/tasks/${taskId}/complete`, { method: "POST", headers });
+    const today = await http.request("/api/today", { headers });
+    const body = await today.json();
+    expect(body.summary.planTotal).toBeGreaterThanOrEqual(1);
+    expect(body.summary.planCompleted).toBe(body.summary.planTotal);
+    const insights = await http.request("/api/insights?range=today", { headers });
+    const insightBody = await insights.json();
+    expect(insightBody.tasks.planCompletionRate).toBe(1);
+    expect(insightBody.focus.byDay).toHaveLength(1);
+    db.close();
+  });
+
   it("starts and ends focus", async () => {
     const { http, headers, db } = setup();
     const start = await http.request("/api/focus/start", {

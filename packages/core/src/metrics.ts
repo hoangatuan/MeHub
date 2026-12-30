@@ -31,10 +31,20 @@ export function averageFocusSeconds(sessions: FocusSession[]): number | null {
   return totalFocusSeconds(sessions) / count;
 }
 
-export function longestFocusSeconds(sessions: FocusSession[]): number | null {
-  const valid = sessions.filter(isValidFocusSession).map((s) => s.actualDurationSeconds ?? 0);
+export function longestFocusSession(sessions: FocusSession[]): FocusSession | null {
+  const valid = sessions.filter(isValidFocusSession);
   if (valid.length === 0) return null;
-  return Math.max(...valid);
+  return valid.reduce((best, session) => {
+    const duration = session.actualDurationSeconds ?? 0;
+    const bestDuration = best.actualDurationSeconds ?? 0;
+    if (duration > bestDuration) return session;
+    if (duration < bestDuration) return best;
+    return session.startedAt >= best.startedAt ? session : best;
+  });
+}
+
+export function longestFocusSeconds(sessions: FocusSession[]): number | null {
+  return longestFocusSession(sessions)?.actualDurationSeconds ?? null;
 }
 
 export function tasksCompletedInRange(tasks: Task[], from: LocalDate, to: LocalDate): number {

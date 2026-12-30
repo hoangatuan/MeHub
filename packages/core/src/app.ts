@@ -23,7 +23,9 @@ import {
   dailyPlanCompletionRate,
   focusSessionCount,
   habitCompletionRate,
+  isValidFocusSession,
   longestFocusSeconds,
+  longestFocusSession,
   projectProgress,
   tasksCompletedInRange,
   timeByKey,
@@ -267,6 +269,19 @@ export function createApp(uow: UnitOfWork) {
         uow.areas.update(next);
         logActivity("area.archive", "Area", id, {}, ctx.actor ?? "local");
         emit("area.archive", "Area", id);
+        return next;
+      });
+    },
+
+    restoreArea(id: EntityId, ctx: ClientContext): Area {
+      return uow.transaction(() => {
+        const area = uow.areas.get(id);
+        if (!area) throw new DomainError("not_found", "Area not found");
+        const now = ctx.now ?? nowUtc();
+        const next = { ...area, archivedAt: null, updatedAt: now };
+        uow.areas.update(next);
+        logActivity("area.restore", "Area", id, {}, ctx.actor ?? "local");
+        emit("area.restore", "Area", id);
         return next;
       });
     },
@@ -528,6 +543,12 @@ export function createApp(uow: UnitOfWork) {
           touchPlanCompletion(next, false, ctx, now);
         } else if (patch.status === "archived") {
           next = { ...next, status: "archived", archivedAt: now };
+        } else if (patch.status === "open" && task.status === "archived") {
+          next = {
+            ...next,
+            status: task.completedAt ? "completed" : "open",
+            archivedAt: null,
+          };
         }
 
         uow.tasks.update(next);
@@ -550,6 +571,10 @@ export function createApp(uow: UnitOfWork) {
       return app.updateTask(id, { status: "archived" }, ctx);
     },
 
+    restoreTask(id: EntityId, ctx: ClientContext): Task {
+      return app.updateTask(id, { status: "open" }, ctx);
+    },
+
     listTasks(filter?: "inbox" | "open" | "scheduled" | "completed" | "archived"): Task[] {
       const all = uow.tasks.list();
       switch (filter) {
@@ -566,6 +591,27 @@ export function createApp(uow: UnitOfWork) {
         default:
           return all;
       }
+    },
+
+    listTasksView(filter?: "inbox" | "open" | "scheduled" | "completed" | "archived") {
+      const projects = new Map(uow.projects.list().map((p) => [p.id, p]));
+      const goals = new Map(uow.goals.list().map((g) => [g.id, g]));
+      const areas = new Map(uow.areas.list().map((a) => [a.id, a]));
+      return app.listTasks(filter).map((task) => {
+        const project = task.projectId ? projects.get(task.projectId) ?? null : null;
+        const goal = project?.goalId ? goals.get(project.goalId) ?? null : null;
+        const areaId = effectiveAreaId(project, goal);
+        const area = areaId ? areas.get(areaId) ?? null : null;
+        return {
+          ...task,
+          display: {
+            projectTitle: project?.title ?? null,
+            projectId: project?.id ?? null,
+            areaName: area?.name ?? null,
+            areaColor: area?.color ?? null,
+          },
+        };
+      });
     },
 
     openTaskCount(): number {
@@ -586,9 +632,36 @@ export function createApp(uow: UnitOfWork) {
         }
 
         const day = uow.dayRecords.getByDate(localDate);
-        const items = day ? uow.dailyPlanItems.listByDay(day.id) : [];
+        let items = day ? uow.dailyPlanItems.listByDay(day.id) : [];
         const tasks = uow.tasks.list();
         const taskById = new Map(tasks.map((t) => [t.id, t]));
+        const projects = new Map(uow.projects.list().map((p) => [p.id, p]));
+        const goals = new Map(uow.goals.list().map((g) => [g.id, g]));
+        const areas = new Map(uow.areas.list().map((a) => [a.id, a]));
+
+        if (isCurrent) {
+          for (const item of items) {
+            const task = taskById.get(item.taskId);
+            if (task?.completedLocalDate === localDate && !item.completedOnDateAt) {
+              const repaired = { ...item, completedOnDateAt: task.completedAt ?? now, updatedAt: now };
+              uow.dailyPlanItems.update(repaired);
+            }
+          }
+          items = day ? uow.dailyPlanItems.listByDay(day.id) : [];
+        }
+
+        const displayFor = (task: Task) => {
+          const project = task.projectId ? projects.get(task.projectId) ?? null : null;
+          const goal = project?.goalId ? goals.get(project.goalId) ?? null : null;
+          const areaId = effectiveAreaId(project, goal);
+          const area = areaId ? areas.get(areaId) ?? null : null;
+          return {
+            projectTitle: project?.title ?? null,
+            projectId: project?.id ?? null,
+            areaName: area?.name ?? null,
+            areaColor: area?.color ?? null,
+          };
+        };
 
         const plan = items
           .map((item) => {
@@ -597,6 +670,7 @@ export function createApp(uow: UnitOfWork) {
             return {
               item,
               task,
+              display: displayFor(task),
               badges: {
                 due: task.dueDate === localDate,
                 planned: item.manuallyAdded,
@@ -606,7 +680,9 @@ export function createApp(uow: UnitOfWork) {
           .filter(Boolean)
           .sort((a, b) => a!.item.sortOrder - b!.item.sortOrder);
 
-        const overdue = isCurrent ? overdueTasks(tasks, localDate) : [];
+        const overdue = isCurrent
+          ? overdueTasks(tasks, localDate).map((task) => ({ ...task, display: displayFor(task) }))
+          : [];
         const focusSessions = uow.focusSessions.listByLocalDate(localDate).filter(
           (s) => s.status === "completed" || s.status === "endedEarly",
         );
@@ -634,10 +710,18 @@ export function createApp(uow: UnitOfWork) {
             habitsCompleted: habitStats.completed,
             habitsTotal: habitStats.total,
           },
-          habits: habits.map((h) => ({
-            habit: h,
-            completed: logs.some((l) => l.habitId === h.id),
-          })),
+          habits: habits.map((h) => {
+            const archiveDate = archiveMap.get(h.id) ?? null;
+            const habitLogs = uow.habitLogs.listByHabit(h.id);
+            const area = h.areaId ? areas.get(h.areaId) ?? null : null;
+            return {
+              habit: h,
+              completed: logs.some((l) => l.habitId === h.id),
+              streak: currentHabitStreak(h, habitLogs, ctx.localDate, archiveDate),
+              areaName: area?.name ?? null,
+              areaColor: area?.color ?? null,
+            };
+          }),
           activeFocus: (() => {
             const active = uow.focusSessions.getActive();
             if (!active) return null;
@@ -679,7 +763,8 @@ export function createApp(uow: UnitOfWork) {
           manuallyAdded: true,
           automaticallyIncluded: auto,
           sortOrder,
-          completedOnDateAt: task.status === "completed" ? now : null,
+          completedOnDateAt:
+            task.completedLocalDate === ctx.localDate ? (task.completedAt ?? now) : null,
           createdAt: now,
           updatedAt: now,
         };
@@ -895,6 +980,19 @@ export function createApp(uow: UnitOfWork) {
       });
     },
 
+    restoreHabit(id: EntityId, ctx: ClientContext): Habit {
+      return uow.transaction(() => {
+        const habit = uow.habits.get(id);
+        if (!habit) throw new DomainError("not_found", "Habit not found");
+        const now = ctx.now ?? nowUtc();
+        const next = { ...habit, archivedAt: null, updatedAt: now };
+        uow.habits.update(next);
+        logActivity("habit.restore", "Habit", id, {}, ctx.actor ?? "local");
+        emit("habit.restore", "Habit", id);
+        return next;
+      });
+    },
+
     checkHabit(habitId: EntityId, localDate: LocalDate, ctx: ClientContext): HabitLog {
       return uow.transaction(() => {
         const habit = uow.habits.get(habitId);
@@ -932,7 +1030,7 @@ export function createApp(uow: UnitOfWork) {
 
     listHabitsView(ctx: ClientContext) {
       const habits = uow.habits.list();
-      const from = addDays(ctx.localDate, -29);
+      const from = addDays(ctx.localDate, -30);
       return habits.map((habit) => {
         const archiveDate = archiveInstantToLocalDate(habit.archivedAt, ctx.timeZoneId);
         const logs = uow.habitLogs.listByHabit(habit.id);
@@ -946,6 +1044,7 @@ export function createApp(uow: UnitOfWork) {
           d = addDays(d, 1);
         }
         const completed = new Set(logs.map((l) => l.localDate));
+        const area = habit.areaId ? uow.areas.get(habit.areaId) : null;
         return {
           habit,
           streak,
@@ -956,6 +1055,8 @@ export function createApp(uow: UnitOfWork) {
             eligible: date >= habit.startDate && (!archiveDate || date < archiveDate),
           })),
           completedToday: completed.has(ctx.localDate),
+          areaName: area?.name ?? null,
+          areaColor: area?.color ?? null,
         };
       });
     },
@@ -1004,9 +1105,17 @@ export function createApp(uow: UnitOfWork) {
 
       const sessions = uow.focusSessions.listInRange(from, to);
       const tasks = uow.tasks.list();
-      const planItems = [];
+      const taskById = new Map(tasks.map((t) => [t.id, t]));
+      const planItems: DailyPlanItem[] = [];
+      const planTrend: Array<{ date: LocalDate; rate: number | null }> = [];
       for (let d = from; d <= to; d = addDays(d, 1)) {
-        planItems.push(...uow.dailyPlanItems.listByDate(d));
+        const dayItems = uow.dailyPlanItems.listByDate(d).map((item) => {
+          const task = taskById.get(item.taskId);
+          const done = item.completedOnDateAt != null || task?.completedLocalDate === d;
+          return { ...item, completedOnDateAt: done ? (item.completedOnDateAt ?? task?.completedAt ?? null) : null };
+        });
+        planItems.push(...dayItems);
+        planTrend.push({ date: d, rate: dailyPlanCompletionRate(dayItems) });
       }
 
       const areas = new Map(uow.areas.list().map((a) => [a.id, a]));
@@ -1040,10 +1149,27 @@ export function createApp(uow: UnitOfWork) {
           sessionCount: focusSessionCount(sessions),
           averageSeconds: averageFocusSeconds(sessions),
           longestSeconds: longestFocusSeconds(sessions),
-          byDay: [...byDay.entries()].map(([date, seconds]) => ({ date, seconds })),
+          longest: (() => {
+            const session = longestFocusSession(sessions.filter(isValidFocusSession));
+            if (!session) return null;
+            const task = session.taskId ? uow.tasks.get(session.taskId) : null;
+            return {
+              seconds: session.actualDurationSeconds ?? 0,
+              localDate: session.startedLocalDate,
+              taskTitle: task?.title ?? null,
+            };
+          })(),
+          byDay: (() => {
+            const days: Array<{ date: LocalDate; seconds: number }> = [];
+            for (let d = from; d <= to; d = addDays(d, 1)) {
+              days.push({ date: d, seconds: byDay.get(d) ?? 0 });
+            }
+            return days;
+          })(),
           byArea: [...byArea.entries()].map(([id, seconds]) => ({
             id,
             name: id === "unassigned" ? "Unassigned" : areas.get(id as EntityId)?.name ?? id,
+            color: id === "unassigned" ? null : areas.get(id as EntityId)?.color ?? null,
             seconds,
           })),
           byProject: [...byProject.entries()].map(([id, seconds]) => ({
@@ -1055,14 +1181,25 @@ export function createApp(uow: UnitOfWork) {
         tasks: {
           completed: tasksCompletedInRange(tasks, from, to),
           planCompletionRate: dailyPlanCompletionRate(planItems),
+          planTrend,
         },
         habits: {
           consistency: aggregateHabitConsistency(habits, logs, from, to, ctx.localDate, archiveMap),
-          perHabit: habits.map((h) => ({
-            habit: h,
-            rate: habitCompletionRate(h, logs, from, to, ctx.localDate, archiveMap.get(h.id) ?? null),
-            streak: currentHabitStreak(h, logs, ctx.localDate, archiveMap.get(h.id) ?? null),
-          })),
+          perHabit: habits.map((h) => {
+            const habitLogs = uow.habitLogs.listByHabit(h.id);
+            return {
+              habit: h,
+              rate: habitCompletionRate(
+                h,
+                habitLogs,
+                addDays(ctx.localDate, -30),
+                ctx.localDate,
+                ctx.localDate,
+                archiveMap.get(h.id) ?? null,
+              ),
+              streak: currentHabitStreak(h, habitLogs, ctx.localDate, archiveMap.get(h.id) ?? null),
+            };
+          }),
         },
       };
     },

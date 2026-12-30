@@ -40,19 +40,14 @@ export function CaptureModal(props: { onClose: () => void; onCreated: () => void
     <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={props.onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>Quick capture</h2>
-          <button type="button" onClick={props.onClose} aria-label="Close">
-            ×
+          <h2 className="panel-title">Quick capture</h2>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={props.onClose}>
+            Close
           </button>
         </div>
-        <div className="segmented">
+        <div className="segmented" style={{ marginBottom: 12 }}>
           {(["task", "habit", "goal", "focus"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              className={mode === m ? "active" : ""}
-              onClick={() => setMode(m)}
-            >
+            <button key={m} type="button" className={mode === m ? "active" : ""} onClick={() => setMode(m)}>
               {m === "focus" ? "Start focus" : `New ${m}`}
             </button>
           ))}
@@ -73,12 +68,12 @@ export function CaptureModal(props: { onClose: () => void; onCreated: () => void
         )}
         {error && <p className="error">{error}</p>}
         <div className="modal-actions">
-          <button type="button" className="btn-secondary" onClick={props.onClose}>
+          <button type="button" className="btn btn-ghost" onClick={props.onClose}>
             Cancel
           </button>
           <button
             type="button"
-            className="btn-primary"
+            className="btn btn-primary"
             disabled={busy || (mode !== "focus" && !title.trim())}
             onClick={() => void submit()}
           >
